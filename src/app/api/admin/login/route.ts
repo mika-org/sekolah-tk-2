@@ -105,10 +105,11 @@ export async function POST(req: Request) {
             };
           }
         } catch (_) {}
-      } else if (admin.role === "ORANG_TUA") {
+      } else if (admin.role === "ORANG_TUA" || admin.role === "ORTU") {
         try {
           const students: any[] = await prisma.$queryRawUnsafe(
-            `SELECT "nisn" as nip, "nama_orang_tua" as "parentName", "telepon_orang_tua" as "parentPhone", "email_orang_tua" as "parentEmail", "alamat" as address, "url_avatar" as "avatarUrl" FROM "siswa" WHERE "telepon_orang_tua" = $1 OR LOWER("nama_orang_tua") = $2 LIMIT 1`,
+            `SELECT "nisn" as nip, "nama_orang_tua" as "parentName", "telepon_orang_tua" as "parentPhone", "email_orang_tua" as "parentEmail", "alamat" as address, "url_avatar" as "avatarUrl" FROM "siswa" WHERE LOWER("nama_pengguna") = $1 OR "telepon_orang_tua" = $2 OR LOWER("nama_orang_tua") = $3 LIMIT 1`,
+            String(admin.username || "").toLowerCase(),
             admin.phone || "",
             String(admin.name).toLowerCase()
           );
