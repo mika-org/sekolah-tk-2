@@ -362,6 +362,15 @@ export default function AdminDashboardPage() {
     isOpen: false,
     student: null,
   });
+  const [kwitansiModal, setKwitansiModal] = useState<{
+    isOpen: boolean;
+    spp: any | null;
+    student: any | null;
+  }>({
+    isOpen: false,
+    spp: null,
+    student: null,
+  });
   const [sppPaymentModal, setSppPaymentModal] = useState<{
     isOpen: boolean;
     studentId: string;
@@ -497,6 +506,10 @@ export default function AdminDashboardPage() {
     }
     if (studentSppHistoryModal.isOpen) {
       setStudentSppHistoryModal((prev) => ({ ...prev, isOpen: false, student: null }));
+      closed = true;
+    }
+    if (kwitansiModal.isOpen) {
+      setKwitansiModal({ isOpen: false, spp: null, student: null });
       closed = true;
     }
     if (sppPaymentModal.isOpen) {
@@ -5644,9 +5657,23 @@ _Tata Usaha & Keuangan Sekolah_`;
                       </div>
                     </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-slate-400 mb-1">Alamat Rumah Orang Tua / Wali</label>
-                      <input type="text" value={editingStudent.address || ""} onChange={(e) => setEditingStudent({ ...editingStudent, address: e.target.value })} className="w-full p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white" placeholder="Sadjati, Karawang" />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-400 mb-1">Alamat Rumah Orang Tua / Wali</label>
+                        <input type="text" value={editingStudent.address || ""} onChange={(e) => setEditingStudent({ ...editingStudent, address: e.target.value })} className="w-full p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white" placeholder="Sadjati, Karawang" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-purple-400 mb-1">
+                          Kata Sandi Akun Portal Ortu {editingStudent.id ? "(Kosongkan jika tidak diubah)" : "(Min. 8 karakter)"}
+                        </label>
+                        <input
+                          type="password"
+                          value={editingStudent.password || ""}
+                          onChange={(e) => setEditingStudent({ ...editingStudent, password: e.target.value })}
+                          className="w-full p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-600 focus:border-purple-500 focus:outline-none"
+                          placeholder="••••••••"
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -7320,10 +7347,17 @@ _Tata Usaha & Keuangan Sekolah_`;
                           const activeBanks = bankAccountsList.filter((b) => b.isActive !== false);
                           const dynamicOptions = [
                             ...(activeBanks.length > 0
-                              ? activeBanks.map((b) => ({
-                                  value: `BANK_${b.id}`,
-                                  label: `🏦 Transfer Bank ${b.bankName} (${b.accountNumber})`,
-                                }))
+                              ? activeBanks.map((b) => {
+                                  const isWallet = ["DANA", "GOPAY", "OVO", "SHOPEEPAY", "WALLET"].some((w) =>
+                                    b.bankName.toUpperCase().includes(w)
+                                  );
+                                  return {
+                                    value: `BANK_${b.id}`,
+                                    label: isWallet
+                                      ? `📱 ${b.bankName} (${b.accountNumber} a.n. ${b.accountHolder})`
+                                      : `🏦 Transfer ${b.bankName} (${b.accountNumber} a.n. ${b.accountHolder})`,
+                                  };
+                                })
                               : [
                                   { value: "TRANSFER_BCA", label: "🏦 Transfer Bank BCA" },
                                   { value: "TRANSFER_MANDIRI", label: "🏦 Transfer Bank Mandiri" },
@@ -7390,12 +7424,12 @@ _Tata Usaha & Keuangan Sekolah_`;
                             return (
                               <div className="space-y-1.5 text-slate-300">
                                 <div className="flex items-center justify-between">
-                                  <span>Bank:</span>
+                                  <span>{selectedBank.bankName.toUpperCase().includes("DANA") || selectedBank.bankName.toUpperCase().includes("WALLET") ? "E-Wallet:" : "Bank:"}</span>
                                   <strong className="text-white font-bold">{selectedBank.bankName}</strong>
                                 </div>
                                 <div className="flex items-center justify-between gap-2 bg-slate-900/90 p-2 rounded-xl border border-slate-800">
                                   <div>
-                                    <span className="text-[10px] text-slate-400 block">Nomor Rekening:</span>
+                                    <span className="text-[10px] text-slate-400 block">{selectedBank.bankName.toUpperCase().includes("DANA") || selectedBank.bankName.toUpperCase().includes("WALLET") ? "Nomor Akun / HP DANA:" : "Nomor Rekening:"}</span>
                                     <strong className="font-mono text-emerald-300 text-sm font-black">
                                       {selectedBank.accountNumber}
                                     </strong>
@@ -8021,19 +8055,34 @@ _Tata Usaha & Keuangan Sekolah_`;
                           </div>
 
                           {/* BUKTI TRANSFER & VERIFIKASI ADMIN */}
-                          <div className="flex items-center justify-between pt-1">
-                            {spp.proofUrl ? (
-                              <button
-                                type="button"
-                                onClick={() => handleOpenPreview(spp.proofUrl, `Bukti Transfer SPP: ${spp.studentName} (${spp.month})`)}
-                                className="px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
-                              >
-                                <Eye className="w-3.5 h-3.5 text-emerald-400" />
-                                <span>Lihat Bukti Transfer</span>
-                              </button>
-                            ) : (
-                              <span className="text-[11px] text-slate-500 italic">Belum ada foto bukti</span>
-                            )}
+                          <div className="flex items-center justify-between pt-1 flex-wrap gap-2">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {spp.proofUrl ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenPreview(spp.proofUrl, `Bukti Transfer SPP: ${spp.studentName} (${spp.month})`)}
+                                  className="px-2.5 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                                  title="Lihat Foto Bukti Transfer"
+                                >
+                                  <Eye className="w-3.5 h-3.5 text-emerald-400" />
+                                  <span>Bukti Transfer</span>
+                                </button>
+                              ) : (
+                                <span className="text-[11px] text-slate-500 italic">Belum ada foto bukti</span>
+                              )}
+
+                              {spp.status === "lunas" && (
+                                <button
+                                  type="button"
+                                  onClick={() => setKwitansiModal({ isOpen: true, spp, student: foundStudent })}
+                                  className="px-2.5 py-1.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                                  title="Cetak Kwitansi Digital Resmi"
+                                >
+                                  <Printer className="w-3.5 h-3.5 text-purple-400" />
+                                  <span>Kwitansi</span>
+                                </button>
+                              )}
+                            </div>
 
                             {admin?.role !== "ORTU" && admin?.role !== "ORANG_TUA" && (
                               <div className="flex items-center gap-1.5">
@@ -8833,12 +8882,16 @@ _Tata Usaha & Keuangan Sekolah_`;
                         <label className="block text-xs font-bold text-slate-400 mb-1">Nama Bank</label>
                         <SearchableSelect
                           options={[
-                            { value: "Bank Mandiri", label: "Bank Mandiri" },
-                            { value: "Bank BCA", label: "Bank BCA" },
-                            { value: "Bank BRI", label: "Bank BRI" },
-                            { value: "Bank BNI", label: "Bank BNI" },
-                            { value: "Bank BSI", label: "Bank BSI (Syariah)" },
-                            { value: "Bank CIMB Niaga", label: "Bank CIMB Niaga" },
+                            { value: "Bank BCA", label: "🏦 Bank BCA" },
+                            { value: "Bank Mandiri", label: "🏦 Bank Mandiri" },
+                            { value: "Bank BRI", label: "🏦 Bank BRI" },
+                            { value: "Bank BNI", label: "🏦 Bank BNI" },
+                            { value: "Bank BSI", label: "🏦 Bank BSI (Syariah)" },
+                            { value: "Bank CIMB Niaga", label: "🏦 Bank CIMB Niaga" },
+                            { value: "DANA", label: "📱 DANA (E-Wallet)" },
+                            { value: "GoPay", label: "📱 GoPay (E-Wallet)" },
+                            { value: "OVO", label: "📱 OVO (E-Wallet)" },
+                            { value: "ShopeePay", label: "📱 ShopeePay (E-Wallet)" },
                           ]}
                           value={editingBankAccount.bankName}
                           onChange={(val) => setEditingBankAccount({ ...editingBankAccount, bankName: val })}
@@ -11986,17 +12039,31 @@ _Tata Usaha & Keuangan Sekolah_`;
                                 )}
                               </td>
                               <td className="px-4 py-3 text-right">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setEditingSpp(rec);
-                                    setStudentSppHistoryModal({ isOpen: false, student: null });
-                                  }}
-                                  className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition text-xs cursor-pointer"
-                                  title="Edit Transaksi SPP"
-                                >
-                                  <Edit className="w-3.5 h-3.5" />
-                                </button>
+                                <div className="flex items-center justify-end gap-1.5">
+                                  {rec.status === "lunas" && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setKwitansiModal({ isOpen: true, spp: rec, student: studentSppHistoryModal.student });
+                                      }}
+                                      className="p-1.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-lg transition text-xs cursor-pointer"
+                                      title="Cetak Kwitansi Pembayaran"
+                                    >
+                                      <Printer className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingSpp(rec);
+                                      setStudentSppHistoryModal({ isOpen: false, student: null });
+                                    }}
+                                    className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition text-xs cursor-pointer"
+                                    title="Edit Transaksi SPP"
+                                  >
+                                    <Edit className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
                               </td>
                             </tr>
                           );
@@ -12047,7 +12114,153 @@ _Tata Usaha & Keuangan Sekolah_`;
         </div>
       )}
 
-      {/* EDIT VIDEO YOUTUBE MODAL */}
+      {/* MODAL PRATINJAU & CETAK KWITANSI RESMI SPP */}
+      {kwitansiModal.isOpen && kwitansiModal.spp && (
+        <div
+          onClick={() => setKwitansiModal({ isOpen: false, spp: null, student: null })}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white text-slate-800 border border-slate-300 w-full max-w-2xl rounded-3xl p-6 sm:p-8 space-y-6 my-auto shadow-2xl relative animate-fadeIn"
+          >
+            {/* Header Kwitansi & Tombol Aksi */}
+            <div className="flex items-center justify-between border-b-2 border-slate-800 pb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-black text-xl shadow-md">
+                  ⭐
+                </div>
+                <div>
+                  <h3 className="text-lg font-black text-slate-900 tracking-tight uppercase">
+                    SMART KIDS INDONESIA
+                  </h3>
+                  <p className="text-xs text-slate-600 font-medium">
+                    {selectedSchoolId !== "ALL"
+                      ? schoolsList.find((s) => s.id === selectedSchoolId)?.name || "Smart Kids Sadjati"
+                      : "Pusat Pendidikan Anak Usia Dini & Bimbingan Belajar"}
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    Karawang, Jawa Barat • Telp/WA: 0851-4829-3343
+                  </p>
+                </div>
+              </div>
+
+              <div className="text-right">
+                <span className="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-full font-black text-xs uppercase tracking-wider">
+                  ✓ LUNAS
+                </span>
+                <p className="text-[11px] font-mono text-slate-500 mt-1">
+                  No: KW-{String(kwitansiModal.spp.month || "").replace(/\s+/g, "").toUpperCase()}-{kwitansiModal.spp.nisn || "001"}
+                </p>
+              </div>
+            </div>
+
+            {/* Judul Kwitansi */}
+            <div className="text-center py-1">
+              <h4 className="text-base font-extrabold uppercase tracking-wider text-slate-900 underline decoration-2 underline-offset-4">
+                KWITANSI TANDA TERIMA PEMBAYARAN SPP
+              </h4>
+            </div>
+
+            {/* Rincian Kwitansi Tabel */}
+            <div className="space-y-3 text-xs bg-slate-50 p-5 rounded-2xl border border-slate-200">
+              <div className="grid grid-cols-3 gap-2 py-1 border-b border-slate-200">
+                <span className="text-slate-500 font-semibold">Telah Terima Dari</span>
+                <span className="col-span-2 font-bold text-slate-900">
+                  : {kwitansiModal.student?.parentName || "Orang Tua / Wali Murid"}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 py-1 border-b border-slate-200">
+                <span className="text-slate-500 font-semibold">Nama Siswa</span>
+                <span className="col-span-2 font-bold text-slate-900">
+                  : {kwitansiModal.spp.studentName || kwitansiModal.student?.name}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 py-1 border-b border-slate-200">
+                <span className="text-slate-500 font-semibold">NISN / Kelas</span>
+                <span className="col-span-2 font-bold text-slate-900 font-mono">
+                  : {kwitansiModal.spp.nisn || kwitansiModal.student?.nisn || "-"} • {kwitansiModal.spp.className || kwitansiModal.student?.className || "Kelas TK"}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 py-1 border-b border-slate-200">
+                <span className="text-slate-500 font-semibold">Untuk Pembayaran</span>
+                <span className="col-span-2 font-bold text-slate-900">
+                  : Uang SPP Bulan {kwitansiModal.spp.month} (Tahun Ajaran 2026/2027)
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 py-1 border-b border-slate-200">
+                <span className="text-slate-500 font-semibold">Metode Pembayaran</span>
+                <span className="col-span-2 font-bold text-slate-900 uppercase">
+                  : {String(kwitansiModal.spp.paymentMethod || "Transfer Bank / DANA").replace("_", " ")}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 py-1 border-b border-slate-200">
+                <span className="text-slate-500 font-semibold">Tanggal Pelunasan</span>
+                <span className="col-span-2 font-bold text-emerald-700">
+                  : {kwitansiModal.spp.paymentDate || "26 Juli 2026"}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 pt-2 items-center">
+                <span className="text-slate-600 font-extrabold uppercase">Jumlah Nominal</span>
+                <div className="col-span-2">
+                  <span className="text-lg font-black text-emerald-700 font-mono bg-emerald-100 px-3 py-1 rounded-xl border border-emerald-300 inline-block">
+                    Rp {Number(kwitansiModal.spp.amount || 200000).toLocaleString("id-ID")}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Tanda Tangan & Cap Stempel Digital */}
+            <div className="flex justify-between items-end pt-4 px-2 text-xs">
+              <div className="space-y-1">
+                <p className="text-[11px] text-slate-400">Catatan:</p>
+                <p className="text-[10px] text-slate-500 max-w-xs italic">
+                  * Kwitansi ini adalah bukti pembayaran digital yang sah dan diterbitkan otomatis oleh sistem Smart Kids Indonesia.
+                </p>
+              </div>
+
+              <div className="text-center space-y-1">
+                <p className="text-[11px] text-slate-600">Karawang, {kwitansiModal.spp.paymentDate || "26 Juli 2026"}</p>
+                <p className="text-[11px] font-bold text-slate-800">Bagian Tata Usaha & Keuangan</p>
+                
+                {/* STEMPEL RESMI */}
+                <div className="py-2 flex justify-center">
+                  <div className="w-24 h-12 border-2 border-dashed border-emerald-600 rounded-lg flex items-center justify-center bg-emerald-50 text-emerald-700 rotate-[-4deg] font-black text-[11px] uppercase tracking-wider shadow-sm">
+                    ✓ LUNAS DIGITAL
+                  </div>
+                </div>
+
+                <p className="text-[11px] font-bold text-slate-900 underline">Smart Kids Finance</p>
+              </div>
+            </div>
+
+            {/* Footer Modal Action Buttons */}
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+              <button
+                type="button"
+                onClick={() => setKwitansiModal({ isOpen: false, spp: null, student: null })}
+                className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer"
+              >
+                Tutup
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-lg shadow-emerald-600/30 transition cursor-pointer"
+              >
+                <Printer className="w-4 h-4" />
+                <span>Cetak / Simpan PDF</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {editingVideoModal && (
         <div
           onClick={() => setEditingVideoModal(false)}

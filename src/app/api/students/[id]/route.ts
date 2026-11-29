@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminFromCookies } from "@/lib/auth";
+import { hashPassword } from "@/lib/password";
 
 export async function PUT(
   req: Request,
@@ -77,6 +78,26 @@ export async function PUT(
         username || "",
         oldPhone || parentPhone
       );
+    }
+
+    // 3. Update password if provided
+    if (typeof data.password === "string" && data.password.trim() !== "") {
+      const newHash = await hashPassword(data.password.trim());
+      await prisma.$executeRawUnsafe(
+        `UPDATE "siswa" SET "kata_sandi_hash" = $1 WHERE "id" = $2`,
+        newHash,
+        id
+      );
+      if (studentRes.length > 0) {
+        const username = studentRes[0].nama_pengguna;
+        const oldPhone = studentRes[0].telepon_orang_tua;
+        await prisma.$executeRawUnsafe(
+          `UPDATE "pengguna_admin" SET "kata_sandi_hash" = $1, "diperbarui_pada" = NOW() WHERE ("nama_pengguna" = $2 AND "peran" = 'ORANG_TUA') OR ("telepon" = $3 AND "peran" = 'ORANG_TUA')`,
+          newHash,
+          username || "",
+          oldPhone || parentPhone
+        );
+      }
     }
 
     return NextResponse.json({
