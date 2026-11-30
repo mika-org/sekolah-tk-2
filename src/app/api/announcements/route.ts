@@ -4,16 +4,58 @@ import { getAdminFromCookies } from "@/lib/auth";
 
 export async function GET(req: Request) {
   try {
+    const admin = await getAdminFromCookies();
     const { searchParams } = new URL(req.url);
     const schoolId = searchParams.get("schoolId");
     const schoolCode = searchParams.get("schoolCode");
 
     const where: any = {};
-    if (schoolId) {
-      where.schoolId = schoolId;
-    } else if (schoolCode) {
+    const conditions: any[] = [];
+
+    // Filter by school
+    if (schoolId && schoolId !== "ALL") {
+      conditions.push({
+        OR: [{ schoolId: schoolId }, { schoolId: null }],
+      });
+    } else if (schoolCode && schoolCode !== "ALL") {
       const school = await prisma.school.findUnique({ where: { code: schoolCode } });
-      if (school) where.schoolId = school.id;
+      if (school) {
+        conditions.push({
+          OR: [{ schoolId: school.id }, { schoolId: null }],
+        });
+      }
+    } else if (admin && admin.role !== "SUPER_ADMIN" && admin.role !== "ADMIN_PUSAT" && admin.schoolId) {
+      conditions.push({
+        OR: [{ schoolId: admin.schoolId }, { schoolId: null }],
+      });
+    }
+
+    // Role-based visibility
+    if (admin) {
+      const roleUpper = (admin.role || "").toUpperCase();
+      if (roleUpper === "ORTU" || roleUpper === "ORANG_TUA") {
+        // Parents can see announcements targeted to 'Semua', 'Siswa', or 'Wali Murid'
+        conditions.push({
+          OR: [
+            { targetRole: { equals: "Semua", mode: "insensitive" } },
+            { targetRole: { equals: "Siswa", mode: "insensitive" } },
+            { targetRole: { contains: "Ortu", mode: "insensitive" } },
+            { targetRole: { contains: "Wali", mode: "insensitive" } },
+          ],
+        });
+      } else if (roleUpper === "GURU") {
+        conditions.push({
+          OR: [
+            { targetRole: { equals: "Semua", mode: "insensitive" } },
+            { targetRole: { equals: "Guru", mode: "insensitive" } },
+            { targetRole: { contains: "Pengajar", mode: "insensitive" } },
+          ],
+        });
+      }
+    }
+
+    if (conditions.length > 0) {
+      where.AND = conditions;
     }
 
     const announcements = await prisma.announcement.findMany({

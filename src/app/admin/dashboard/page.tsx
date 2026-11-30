@@ -402,6 +402,21 @@ export default function AdminDashboardPage() {
   const [announcementsList, setAnnouncementsList] = useState<any[]>([]);
   const [editingAnnouncement, setEditingAnnouncement] = useState<any | null>(null);
 
+  // Change Password Modal State
+  const [changePasswordModal, setChangePasswordModal] = useState<{
+    isOpen: boolean;
+    currentPassword: string;
+    newPassword: string;
+    confirmPassword: string;
+    submitting: boolean;
+  }>({
+    isOpen: false,
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+    submitting: false,
+  });
+
   const [leaveRequestsList, setLeaveRequestsList] = useState<any[]>([]);
   const [editingLeaveRequest, setEditingLeaveRequest] = useState<any | null>(null);
   const [leaveStatusFilter, setLeaveStatusFilter] = useState<string>("ALL");
@@ -578,6 +593,8 @@ export default function AdminDashboardPage() {
 
   // Helper & Memos untuk Hak Akses & Data Akun Orang Tua (ORTU / ORANG_TUA)
   const isParent = admin?.role === "ORTU" || admin?.role === "ORANG_TUA";
+  const isBranchAdmin = admin?.role === "ADMIN_CABANG" || admin?.role === "ADMIN_SEKOLAH";
+  const isSuperAdmin = admin?.role === "SUPER_ADMIN" || admin?.role === "ADMIN_PUSAT";
 
   const parentChildren = useMemo(() => {
     if (!isParent || !admin) return [];
@@ -645,6 +662,57 @@ export default function AdminDashboardPage() {
       );
     });
   }, [isParent, sppList, parentChildren, parentChildrenIds, parentChildrenNames]);
+
+  const myAnnouncementsList = useMemo(() => {
+    if (!isParent) return announcementsList;
+    return announcementsList.filter((ann) => {
+      const target = (ann.targetRole || "Semua").trim().toLowerCase();
+      return (
+        target === "semua" ||
+        target === "siswa" ||
+        target.includes("ortu") ||
+        target.includes("wali")
+      );
+    });
+  }, [isParent, announcementsList]);
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (changePasswordModal.newPassword !== changePasswordModal.confirmPassword) {
+      showMessage("Konfirmasi password baru tidak cocok!", "error");
+      return;
+    }
+    if (changePasswordModal.newPassword.length < 6) {
+      showMessage("Password baru minimal 6 karakter!", "error");
+      return;
+    }
+    setChangePasswordModal((prev) => ({ ...prev, submitting: true }));
+    try {
+      const res = await fetch("/api/admin/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPassword: changePasswordModal.currentPassword,
+          newPassword: changePasswordModal.newPassword,
+          confirmPassword: changePasswordModal.confirmPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || "Gagal mengubah password");
+
+      showMessage("Password Anda berhasil diperbarui!", "success");
+      setChangePasswordModal({
+        isOpen: false,
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+        submitting: false,
+      });
+    } catch (err: any) {
+      showMessage(err.message || "Gagal mengubah password", "error");
+      setChangePasswordModal((prev) => ({ ...prev, submitting: false }));
+    }
+  };
 
   const handlePlotStudent = async (studentId: string, targetClassId: string | null, action?: "REMOVE") => {
     try {
@@ -798,23 +866,37 @@ export default function AdminDashboardPage() {
           router.push("/admin/login");
         } else {
           setAdmin(data.admin);
+          const userRole = data.admin?.role;
+          const isBranch = userRole === "ADMIN_CABANG" || userRole === "ADMIN_SEKOLAH" || userRole === "GURU";
           if (data.admin?.schoolId) {
             setSelectedSchoolId(data.admin.schoolId);
+            if (isBranch && typeof window !== "undefined") {
+              localStorage.setItem("admin_selectedSchoolId", data.admin.schoolId);
+            }
           }
-          loadSchools();
+          loadSchools(data.admin);
           loadAdminUsers();
         }
       })
       .catch(() => router.push("/admin/login"));
   }, [router]);
 
-  const loadSchools = async () => {
+  const loadSchools = async (currentAdmin?: any) => {
     try {
       const res = await fetch("/api/schools");
       const data = await res.json();
       if (data.success && data.data) {
         setSchoolsList(data.data);
-        if (typeof window !== "undefined") {
+        const activeAdmin = currentAdmin || admin;
+        const userRole = activeAdmin?.role;
+        const isBranch = userRole === "ADMIN_CABANG" || userRole === "ADMIN_SEKOLAH" || userRole === "GURU";
+
+        if (isBranch && activeAdmin?.schoolId) {
+          setSelectedSchoolId(activeAdmin.schoolId);
+          if (typeof window !== "undefined") {
+            localStorage.setItem("admin_selectedSchoolId", activeAdmin.schoolId);
+          }
+        } else if (typeof window !== "undefined") {
           try {
             const saved = localStorage.getItem("admin_selectedSchoolId");
             if (saved && (saved === "ALL" || data.data.some((s: any) => s.id === saved))) {
@@ -2456,7 +2538,7 @@ _Tata Usaha & Keuangan Sekolah_`;
           id: "info_sekolah_ortu",
           title: "Pusat Informasi",
           items: [
-            { id: "announcements", label: "Pengumuman Sekolah", icon: Bell, iconColor: "text-purple-400", badge: announcementsList.length },
+            { id: "announcements", label: "Pengumuman Sekolah", icon: Bell, iconColor: "text-purple-400", badge: myAnnouncementsList.length },
           ],
         },
       ];
@@ -2500,7 +2582,7 @@ _Tata Usaha & Keuangan Sekolah_`;
           id: "informasi_guru",
           title: "Informasi Sekolah",
           items: [
-            { id: "announcements", label: "Pengumuman Sekolah", icon: Bell, iconColor: "text-purple-400", badge: announcementsList.length },
+            { id: "announcements", label: "Pengumuman Sekolah", icon: Bell, iconColor: "text-purple-400", badge: myAnnouncementsList.length },
           ],
         },
       ];
@@ -2675,8 +2757,8 @@ _Tata Usaha & Keuangan Sekolah_`;
           </div>
         </div>
 
-        {/* CENTER: SCHOOL BRANCH SWITCHER PILL (HIDDEN FOR PARENTS) */}
-        {!isParent && (
+        {/* CENTER: SCHOOL BRANCH SWITCHER PILL (SUPER ADMIN / ADMIN PUSAT ONLY) */}
+        {isSuperAdmin && (
           <div className="flex items-center gap-2 bg-slate-950/80 border border-slate-800 rounded-2xl px-3 py-1.5 w-full lg:w-72 xl:w-80 shadow-inner shrink-0">
             <Building className="w-4 h-4 text-emerald-400 shrink-0" />
             <div className="flex-1 min-w-0">
@@ -2701,6 +2783,19 @@ _Tata Usaha & Keuangan Sekolah_`;
                 searchPlaceholder="Cari sekolah..."
               />
             </div>
+          </div>
+        )}
+
+        {/* BRANCH LABEL PILL FOR BRANCH ADMIN */}
+        {!isSuperAdmin && !isParent && (
+          <div className="flex items-center gap-2 bg-slate-950/80 border border-slate-800 rounded-2xl px-3 py-1.5 shadow-inner shrink-0">
+            <Building className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span className="text-xs font-bold text-slate-200">
+              {schoolsList.find((s) => s.id === selectedSchoolId)?.name || (admin?.schoolName || "Cabang Sekolah")}
+            </span>
+            <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-bold">
+              Cabang Anda
+            </span>
           </div>
         )}
 
@@ -2770,6 +2865,25 @@ _Tata Usaha & Keuangan Sekolah_`;
                 : "Wali Murid"}
             </span>
           </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              setChangePasswordModal({
+                isOpen: true,
+                currentPassword: "",
+                newPassword: "",
+                confirmPassword: "",
+                submitting: false,
+              })
+            }
+            className="text-xs bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-bold px-2.5 sm:px-3 py-2 rounded-xl border border-amber-500/30 transition-all flex items-center gap-1.5 shrink-0 cursor-pointer shadow-sm"
+            title="Ganti Password Akun Anda"
+          >
+            <Key className="w-3.5 h-3.5 shrink-0 text-amber-400" />
+            <span className="hidden sm:inline">Ganti Password</span>
+            <span className="sm:hidden text-[11px]">Password</span>
+          </button>
 
           <button
             type="button"
@@ -3162,7 +3276,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                     )}
 
                     {/* PENGUMUMAN RESMI SEKOLAH UNTUK WALI MURID */}
-                    {announcementsList.length > 0 && (
+                    {myAnnouncementsList.length > 0 && (
                       <div className="bg-slate-900/80 border border-slate-800/90 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl">
                         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                           <div className="flex items-center gap-2.5">
@@ -3184,7 +3298,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {announcementsList.slice(0, 2).map((ann) => (
+                          {myAnnouncementsList.slice(0, 2).map((ann) => (
                             <div key={ann.id} className="bg-slate-950/80 border border-slate-800/80 rounded-2xl p-4 space-y-2">
                               <span className="text-[10px] font-black uppercase text-purple-400 bg-purple-500/10 px-2.5 py-0.5 rounded-full border border-purple-500/20">
                                 {ann.targetRole || "Wali Murid"}
@@ -9215,7 +9329,7 @@ _Tata Usaha & Keuangan Sekolah_`;
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-                {announcementsList.map((ann) => (
+                {(isParent ? myAnnouncementsList : announcementsList).map((ann) => (
                   <div key={ann.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 space-y-3 flex flex-col justify-between">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
@@ -12483,6 +12597,126 @@ _Tata Usaha & Keuangan Sekolah_`;
         src={previewModal.src}
         title={previewModal.title}
       />
+
+      {/* MODAL GANTI PASSWORD SENDIRI (UNTUK WALI MURID / ORANG TUA / GURU / ADMIN) */}
+      {changePasswordModal.isOpen && (
+        <div
+          onClick={() => {
+            if (!changePasswordModal.submitting) {
+              setChangePasswordModal((prev) => ({ ...prev, isOpen: false }));
+            }
+          }}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-slate-900 border border-amber-500/40 w-full max-w-md rounded-3xl p-6 sm:p-8 space-y-5 my-auto shadow-2xl relative animate-fadeIn"
+          >
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold border border-amber-500/30">
+                  <Key className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-white text-base">Ganti Password Akun</h3>
+                  <p className="text-xs text-slate-400">Perbarui kata sandi login akun {admin?.name || admin?.username}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={changePasswordModal.submitting}
+                onClick={() => setChangePasswordModal((prev) => ({ ...prev, isOpen: false }))}
+                className="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleChangePassword} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider">
+                  Password Saat Ini <span className="text-rose-400">*</span>
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={changePasswordModal.currentPassword}
+                  onChange={(e) =>
+                    setChangePasswordModal((prev) => ({
+                      ...prev,
+                      currentPassword: e.target.value,
+                    }))
+                  }
+                  placeholder="Masukkan password saat ini (cth: 123456)"
+                  className="w-full p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider">
+                  Password Baru <span className="text-rose-400">*</span>
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={changePasswordModal.newPassword}
+                  onChange={(e) =>
+                    setChangePasswordModal((prev) => ({
+                      ...prev,
+                      newPassword: e.target.value,
+                    }))
+                  }
+                  placeholder="Minimal 6 karakter"
+                  className="w-full p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider">
+                  Konfirmasi Password Baru <span className="text-rose-400">*</span>
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={changePasswordModal.confirmPassword}
+                  onChange={(e) =>
+                    setChangePasswordModal((prev) => ({
+                      ...prev,
+                      confirmPassword: e.target.value,
+                    }))
+                  }
+                  placeholder="Ketik ulang password baru"
+                  className="w-full p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-[11px] text-amber-300/90 leading-relaxed">
+                💡 Setelah berhasil diperbarui, gunakan password baru ini untuk masuk ke portal akun pada perangkat Anda.
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-800">
+                <button
+                  type="button"
+                  disabled={changePasswordModal.submitting}
+                  onClick={() => setChangePasswordModal((prev) => ({ ...prev, isOpen: false }))}
+                  className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={changePasswordModal.submitting}
+                  className="px-5 py-2.5 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white font-bold rounded-xl text-xs shadow-lg shadow-amber-600/30 transition cursor-pointer"
+                >
+                  {changePasswordModal.submitting ? "Menyimpan..." : "Simpan Password Baru"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -61,8 +61,14 @@ export async function GET(req: Request) {
       whereConditions.push(`(st."nama" ILIKE '%${sanitized}%' OR st."nisn" ILIKE '%${sanitized}%' OR st."nama_pengguna" ILIKE '%${sanitized}%' OR st."nama_orang_tua" ILIKE '%${sanitized}%')`);
     }
 
-    if (schoolId && schoolId !== "ALL") {
-      whereConditions.push(`st."id_sekolah" = '${schoolId}'`);
+    let effectiveSchoolId = schoolId;
+    const adminUser = await getAdminFromCookies();
+    if (adminUser && adminUser.role !== "SUPER_ADMIN" && adminUser.role !== "ADMIN_PUSAT" && adminUser.schoolId) {
+      effectiveSchoolId = adminUser.schoolId;
+    }
+
+    if (effectiveSchoolId && effectiveSchoolId !== "ALL") {
+      whereConditions.push(`st."id_sekolah" = '${effectiveSchoolId}'`);
     } else if (schoolCode && schoolCode !== "ALL") {
       whereConditions.push(`s."kode" = '${schoolCode}'`);
     }

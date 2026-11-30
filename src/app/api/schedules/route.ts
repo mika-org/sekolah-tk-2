@@ -33,8 +33,14 @@ export async function GET(req: Request) {
     if (classId && classId !== "ALL") whereConditions.push(`j."id_kelas" = '${classId}'`);
     if (className && className !== "ALL") whereConditions.push(`j."nama_kelas" = '${className}'`);
 
-    if (schoolId && schoolId !== "ALL") {
-      whereConditions.push(`j."id_sekolah" = '${schoolId}'`);
+    let effectiveSchoolId = schoolId;
+    const adminUser = await getAdminFromCookies();
+    if (adminUser && adminUser.role !== "SUPER_ADMIN" && adminUser.role !== "ADMIN_PUSAT" && adminUser.schoolId) {
+      effectiveSchoolId = adminUser.schoolId;
+    }
+
+    if (effectiveSchoolId && effectiveSchoolId !== "ALL") {
+      whereConditions.push(`j."id_sekolah" = '${effectiveSchoolId}'`);
     } else if (schoolCode && schoolCode !== "ALL") {
       whereConditions.push(`s."kode" = '${schoolCode}'`);
     }

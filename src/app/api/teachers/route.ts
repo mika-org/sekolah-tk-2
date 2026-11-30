@@ -35,9 +35,15 @@ export async function GET(req: Request) {
       LEFT JOIN "sekolah" s ON g."id_sekolah" = s.id
     `;
 
+    let effectiveSchoolId = schoolId;
+    const adminUser = await getAdminFromCookies();
+    if (adminUser && adminUser.role !== "SUPER_ADMIN" && adminUser.role !== "ADMIN_PUSAT" && adminUser.schoolId) {
+      effectiveSchoolId = adminUser.schoolId;
+    }
+
     const whereConditions: string[] = [];
-    if (schoolId && schoolId !== "ALL") {
-      whereConditions.push(`g."id_sekolah" = '${schoolId}'`);
+    if (effectiveSchoolId && effectiveSchoolId !== "ALL") {
+      whereConditions.push(`g."id_sekolah" = '${effectiveSchoolId}'`);
     } else if (schoolCode && schoolCode !== "ALL") {
       whereConditions.push(`s."kode" = '${schoolCode}'`);
     }

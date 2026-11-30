@@ -10,7 +10,16 @@ const isSuperAdmin = (role?: string) => {
 
 export async function GET() {
   try {
+    const admin = await getAdminFromCookies();
+    const where: any = {};
+
+    // Jika user adalah admin cabang atau guru, batasi hanya mengembalikan sekolah miliknya
+    if (admin && admin.role !== "SUPER_ADMIN" && admin.role !== "ADMIN_PUSAT" && admin.schoolId) {
+      where.id = admin.schoolId;
+    }
+
     const schools = await prisma.school.findMany({
+      where,
       orderBy: { orderIndex: "asc" },
       include: {
         foundation: true,

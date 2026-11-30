@@ -35,10 +35,16 @@ export async function GET(req: Request) {
       };
     }
 
-    if (schoolId && schoolId !== "ALL") {
+    let effectiveSchoolId = schoolId;
+    const adminUser = await getAdminFromCookies();
+    if (adminUser && adminUser.role !== "SUPER_ADMIN" && adminUser.role !== "ADMIN_PUSAT" && adminUser.schoolId) {
+      effectiveSchoolId = adminUser.schoolId;
+    }
+
+    if (effectiveSchoolId && effectiveSchoolId !== "ALL") {
       where.student = {
         ...(where.student || {}),
-        schoolId: schoolId,
+        schoolId: effectiveSchoolId,
       };
     } else if (schoolCode && schoolCode !== "ALL") {
       const sch = await prisma.school.findUnique({ where: { code: schoolCode } });
