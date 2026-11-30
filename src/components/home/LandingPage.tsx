@@ -101,46 +101,6 @@ export default function LandingPage({
   const [testimonials, setTestimonials] = useState<any[]>(DEFAULT_TESTIMONIALS);
   const [loading, setLoading] = useState(true);
 
-  // Program Slider States (5 items visible per view on desktop)
-  const [programSliderIndex, setProgramSliderIndex] = useState(0);
-  const [itemsPerView, setItemsPerView] = useState(5);
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
-
-  useEffect(() => {
-    const updateItemsPerView = () => {
-      if (typeof window !== "undefined") {
-        if (window.innerWidth < 640) {
-          setItemsPerView(1);
-        } else if (window.innerWidth < 768) {
-          setItemsPerView(2);
-        } else if (window.innerWidth < 1024) {
-          setItemsPerView(3);
-        } else {
-          setItemsPerView(5);
-        }
-      }
-    };
-    updateItemsPerView();
-    window.addEventListener("resize", updateItemsPerView);
-    return () => window.removeEventListener("resize", updateItemsPerView);
-  }, []);
-
-  const maxProgramIndex = Math.max(0, programs.length - itemsPerView);
-
-  useEffect(() => {
-    if (programSliderIndex > maxProgramIndex) {
-      setProgramSliderIndex(maxProgramIndex);
-    }
-  }, [maxProgramIndex, programSliderIndex]);
-
-  const handlePrevProgram = () => {
-    setProgramSliderIndex((prev) => Math.max(0, prev - 1));
-  };
-
-  const handleNextProgram = () => {
-    setProgramSliderIndex((prev) => Math.min(maxProgramIndex, prev + 1));
-  };
-
   // Image Modal State
   const [previewModal, setPreviewModal] = useState<{ isOpen: boolean; src: string | null; title: string }>({
     isOpen: false,
@@ -334,153 +294,86 @@ export default function LandingPage({
             </p>
           </div>
 
-          <div className="relative group/slider">
-            {/* FLOATING NAVIGATION ARROWS */}
-            {programs.length > itemsPerView && (
-              <>
-                <button
-                  type="button"
-                  onClick={handlePrevProgram}
-                  disabled={programSliderIndex === 0}
-                  className="absolute -left-3 sm:-left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-slate-800 border-2 border-amber-300 shadow-xl flex items-center justify-center hover:bg-amber-400 hover:text-slate-950 transition-all disabled:opacity-0 disabled:pointer-events-none cursor-pointer"
-                  aria-label="Previous Program"
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {programs.map((prog: any) => {
+              let featuresList: string[] = [];
+              try {
+                featuresList = typeof prog.features === "string" ? JSON.parse(prog.features) : prog.features;
+              } catch {
+                featuresList = ["Materi Belajar Interaktif", "Kemandirian"];
+              }
+
+              const sppDisplay = prog.sppAmount ? `Rp ${Number(prog.sppAmount).toLocaleString("id-ID")}` : "Rp 200.000";
+
+              return (
+                <div
+                  key={prog.id}
+                  className="bg-white rounded-3xl p-5 sm:p-6 border-2 border-blue-200 flex flex-col justify-between hover:shadow-xl hover:border-amber-400 transition-all group h-full"
                 >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleNextProgram}
-                  disabled={programSliderIndex >= maxProgramIndex}
-                  className="absolute -right-3 sm:-right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-slate-800 border-2 border-amber-300 shadow-xl flex items-center justify-center hover:bg-amber-400 hover:text-slate-950 transition-all disabled:opacity-0 disabled:pointer-events-none cursor-pointer"
-                  aria-label="Next Program"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
-              </>
-            )}
-
-            {/* SLIDER VIEWPORT */}
-            <div
-              className="overflow-hidden px-1 py-3"
-              onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
-              onTouchEnd={(e) => {
-                if (touchStartX === null) return;
-                const diffX = touchStartX - e.changedTouches[0].clientX;
-                if (diffX > 50) handleNextProgram();
-                if (diffX < -50) handlePrevProgram();
-                setTouchStartX(null);
-              }}
-            >
-              <div
-                className="flex transition-transform duration-500 ease-out -mx-2 sm:-mx-2.5"
-                style={{
-                  transform: `translateX(-${programSliderIndex * (100 / itemsPerView)}%)`,
-                }}
-              >
-                {programs.map((prog: any) => {
-                  let featuresList: string[] = [];
-                  try {
-                    featuresList = typeof prog.features === "string" ? JSON.parse(prog.features) : prog.features;
-                  } catch {
-                    featuresList = ["Materi Belajar Interaktif", "Kemandirian"];
-                  }
-
-                  const sppDisplay = prog.sppAmount ? `Rp ${Number(prog.sppAmount).toLocaleString("id-ID")}` : "Rp 200.000";
-
-                  return (
-                    <div
-                      key={prog.id}
-                      style={{ width: `${100 / itemsPerView}%` }}
-                      className="shrink-0 px-2 sm:px-2.5 flex flex-col"
-                    >
-                      <div className="bg-white rounded-3xl p-4 sm:p-5 border-2 border-blue-200 flex flex-col justify-between hover:shadow-xl hover:border-amber-400 transition-all group h-full">
-                        <div>
-                          <div className="relative w-16 h-16 sm:w-20 sm:h-20 mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
-                            <Image
-                              src={prog.iconUrl || "/images/program_playground.png"}
-                              alt={prog.title}
-                              fill
-                              sizes="80px"
-                              className="object-contain"
-                            />
-                          </div>
-                          <h3 className="text-base sm:text-lg font-extrabold text-slate-900 mb-1">{prog.title}</h3>
-                          <div className="flex flex-wrap gap-1 mb-2">
-                            {(prog.title?.toUpperCase().includes("LES SD") || prog.title?.toUpperCase().includes("SD")) && (
-                              <span className="w-full inline-block text-[10px] font-black uppercase text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-300 text-center mb-0.5">
-                                🔒 Khusus Terdaftar di Akun Ortu
-                              </span>
-                            )}
-                            <span className="inline-block text-[10px] sm:text-[11px] font-bold text-blue-900 bg-blue-100 px-2 sm:px-2.5 py-0.5 rounded-full border border-blue-200">
-                              {prog.ageRange}
-                            </span>
-                            <span className="inline-block text-[10px] sm:text-[11px] font-extrabold text-slate-950 bg-amber-400 px-2 sm:px-2.5 py-0.5 rounded-full shadow-sm">
-                              SPP {sppDisplay}/bln
-                            </span>
-                          </div>
-
-                          <ul className="space-y-1.5 sm:space-y-2 text-[11px] sm:text-xs text-slate-600">
-                            {featuresList.map((feat: string, idx: number) => (
-                              <li key={idx} className="flex items-center gap-1.5">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                                <span>{feat}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        <button
-                          onClick={() => {
-                            if (prog.title?.toUpperCase().includes("LES SD") || prog.title?.toUpperCase().includes("SD")) {
-                              setIsLesSdClosedModalOpen(true);
-                            } else {
-                              onStartRegistration();
-                            }
-                          }}
-                          className={`mt-5 sm:mt-6 w-full py-2 sm:py-2.5 px-3 sm:px-4 rounded-full text-xs font-bold flex items-center justify-center gap-2 transition-colors shadow-md cursor-pointer ${
-                            prog.title?.toUpperCase().includes("LES SD") || prog.title?.toUpperCase().includes("SD")
-                              ? "bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 shadow-amber-500/10"
-                              : "bg-[#1d4ed8] hover:bg-blue-800 text-white shadow-blue-600/20"
-                          }`}
-                        >
-                          {prog.title?.toUpperCase().includes("LES SD") || prog.title?.toUpperCase().includes("SD") ? (
-                            <>
-                              <Lock className="w-3.5 h-3.5 text-amber-400" />
-                              <span>Khusus Akun Ortu (Info)</span>
-                            </>
-                          ) : (
-                            <>
-                              <span>Daftar Program Ini</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
-                            </>
-                          )}
-                        </button>
-                      </div>
+                  <div>
+                    <div className="relative w-16 h-16 sm:w-20 sm:h-20 mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
+                      <Image
+                        src={prog.iconUrl || "/images/program_playground.png"}
+                        alt={prog.title}
+                        fill
+                        sizes="80px"
+                        className="object-contain"
+                      />
                     </div>
-                  );
-                })}
-              </div>
-            </div>
+                    <h3 className="text-base sm:text-lg font-extrabold text-slate-900 mb-1">{prog.title}</h3>
+                    <div className="flex flex-wrap gap-1.5 mb-3">
+                      {(prog.title?.toUpperCase().includes("LES SD") || prog.title?.toUpperCase().includes("SD")) && (
+                        <span className="w-full inline-block text-[10px] font-black uppercase text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-300 text-center mb-0.5">
+                          🔒 Khusus Terdaftar di Akun Ortu
+                        </span>
+                      )}
+                      <span className="inline-block text-[10px] sm:text-[11px] font-bold text-blue-900 bg-blue-100 px-2.5 py-0.5 rounded-full border border-blue-200">
+                        {prog.ageRange}
+                      </span>
+                      <span className="inline-block text-[10px] sm:text-[11px] font-extrabold text-slate-950 bg-amber-400 px-2.5 py-0.5 rounded-full shadow-sm">
+                        SPP {sppDisplay}/bln
+                      </span>
+                    </div>
 
-            {/* SLIDER DOT INDICATORS */}
-            {programs.length > itemsPerView && (
-              <div className="flex items-center justify-center gap-2 mt-6">
-                {Array.from({ length: maxProgramIndex + 1 }).map((_, idx) => (
+                    <ul className="space-y-1.5 sm:space-y-2 text-xs text-slate-600">
+                      {featuresList.map((feat: string, idx: number) => (
+                        <li key={idx} className="flex items-center gap-1.5">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
                   <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setProgramSliderIndex(idx)}
-                    className={`transition-all duration-300 cursor-pointer ${
-                      programSliderIndex === idx
-                        ? "w-8 h-2.5 rounded-full bg-amber-500 shadow-sm"
-                        : "w-2.5 h-2.5 rounded-full bg-amber-200 hover:bg-amber-300"
+                    onClick={() => {
+                      if (prog.title?.toUpperCase().includes("LES SD") || prog.title?.toUpperCase().includes("SD")) {
+                        setIsLesSdClosedModalOpen(true);
+                      } else {
+                        onStartRegistration();
+                      }
+                    }}
+                    className={`mt-5 sm:mt-6 w-full py-2.5 px-4 rounded-full text-xs font-bold flex items-center justify-center gap-2 transition-colors shadow-md cursor-pointer ${
+                      prog.title?.toUpperCase().includes("LES SD") || prog.title?.toUpperCase().includes("SD")
+                        ? "bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 shadow-amber-500/10"
+                        : "bg-[#1d4ed8] hover:bg-blue-800 text-white shadow-blue-600/20"
                     }`}
-                    aria-label={`Slide ${idx + 1}`}
-                  />
-                ))}
-              </div>
-            )}
+                  >
+                    {prog.title?.toUpperCase().includes("LES SD") || prog.title?.toUpperCase().includes("SD") ? (
+                      <>
+                        <Lock className="w-3.5 h-3.5 text-amber-400" />
+                        <span>Khusus Akun Ortu (Info)</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Daftar Program Ini</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
           </div>
 
           {/* FEATURED BANNER: PROGRAM LES SD */}

@@ -4,7 +4,7 @@ import { getAdminFromCookies } from "@/lib/auth";
 import { sendCredentialEmail } from "@/lib/email";
 import {
   canManagePasswords,
-  generateTemporaryPassword,
+  DEFAULT_PARENT_PASSWORD,
   hashPassword,
 } from "@/lib/password";
 
@@ -44,10 +44,8 @@ export async function POST(
       }
     }
 
-    // Password lama tidak dapat dibaca kembali dari bcrypt. Setiap pengiriman
-    // kredensial membuat password sementara baru agar nilainya dapat dibagikan
-    // sekali saja kepada orang tua.
-    const passwordStr = generateTemporaryPassword();
+    // Password default untuk semua akun orang tua adalah 123456.
+    const passwordStr = DEFAULT_PARENT_PASSWORD;
     const passwordHash = await hashPassword(passwordStr);
 
     // 3. Update student record with the freshly generated bcrypt hash.

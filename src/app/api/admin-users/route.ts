@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminFromCookies } from "@/lib/auth";
-import { hashPassword } from "@/lib/password";
+import { DEFAULT_PARENT_PASSWORD, hashPassword } from "@/lib/password";
 
 const isSuperAdmin = (role?: string) => {
   if (!role) return false;
@@ -61,7 +61,14 @@ export async function POST(req: Request) {
 
     const body = await req.json();
     const { username, password, name, role, schoolId, classId, assignedClass } = body;
-    const passwordStr = typeof password === "string" ? password : "";
+    const validRole = role || "BELUM_MASUK";
+    const isParentRole = validRole === "ORTU" || validRole === "ORANG_TUA";
+    const passwordStr =
+      typeof password === "string" && password.trim() !== ""
+        ? password
+        : isParentRole
+        ? DEFAULT_PARENT_PASSWORD
+        : "";
 
     if (!username || !passwordStr || !name) {
       return NextResponse.json(
@@ -70,9 +77,9 @@ export async function POST(req: Request) {
       );
     }
 
-    if (passwordStr.length < 8) {
+    if (passwordStr.length < 6) {
       return NextResponse.json(
-        { success: false, error: "Password minimal 8 karakter" },
+        { success: false, error: "Password minimal 6 karakter" },
         { status: 400 }
       );
     }
@@ -90,7 +97,6 @@ export async function POST(req: Request) {
     }
 
     const passwordHash = await hashPassword(passwordStr);
-    const validRole = role || "BELUM_MASUK";
 
     const res: any[] = await prisma.$queryRawUnsafe(
       `INSERT INTO "pengguna_admin" ("id", "id_sekolah", "id_kelas", "nama_pengguna", "kata_sandi_hash", "nama", "peran", "kelas_ditugaskan", "dibuat_pada", "diperbarui_pada") VALUES (gen_random_uuid()::text, $1, $2, $3, $4, $5, $6, $7, NOW(), NOW()) RETURNING id`,

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminFromCookies } from "@/lib/auth";
-import { hashPassword, generateTemporaryPassword } from "@/lib/password";
+import { DEFAULT_PARENT_PASSWORD, hashPassword } from "@/lib/password";
 
 export async function GET(req: Request) {
   try {
@@ -285,7 +285,7 @@ export async function POST(req: Request) {
       });
 
       if (!existingUser) {
-        tempPassword = generateTemporaryPassword("Les");
+        tempPassword = DEFAULT_PARENT_PASSWORD;
         const passwordHash = await hashPassword(tempPassword);
 
         await prisma.adminUser.create({

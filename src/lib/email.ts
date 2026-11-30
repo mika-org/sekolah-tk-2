@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import { prisma } from "@/lib/prisma";
-import { generateTemporaryPassword, hashPassword } from "@/lib/password";
+import { DEFAULT_PARENT_PASSWORD, hashPassword } from "@/lib/password";
 
 export async function sendCredentialEmail(
   email: string,
@@ -101,8 +101,8 @@ export async function createStudentAccountAndSendEmail(ppdb: {
       counter++;
     }
 
-    // 2. Generate random plain password and hash with bcrypt
-    const passwordStr = generateTemporaryPassword();
+    // 2. Gunakan password default akun orang tua (123456) dan hash dengan bcrypt
+    const passwordStr = DEFAULT_PARENT_PASSWORD;
     const passwordHash = await hashPassword(passwordStr);
 
     const birthPlaceDate =

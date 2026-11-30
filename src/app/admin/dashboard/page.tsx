@@ -353,6 +353,8 @@ export default function AdminDashboardPage() {
 
   const [sppList, setSppList] = useState<any[]>([]);
   const [editingSpp, setEditingSpp] = useState<any | null>(null);
+  const [uploadingEditingSppProof, setUploadingEditingSppProof] = useState(false);
+  const [uploadingSppProof, setUploadingSppProof] = useState(false);
   const [sppStatusFilter, setSppStatusFilter] = useState<string>("ALL");
   const [sppViewMode, setSppViewMode] = useState<"students" | "records">("students");
   const [studentSppHistoryModal, setStudentSppHistoryModal] = useState<{
@@ -1822,6 +1824,27 @@ export default function AdminDashboardPage() {
     } catch (err: any) {
       setSppPaymentModal((prev) => ({ ...prev, uploading: false }));
       showMessage(err.message || "Gagal mengunggah bukti transfer", "error");
+    }
+  };
+
+  const handleUploadEditingSppProof = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      showMessage(`Ukuran file kwitansi/bukti (${(file.size / (1024 * 1024)).toFixed(1)} MB) melebihi batas maksimal 10MB`, "error");
+      e.target.value = "";
+      return;
+    }
+    try {
+      setUploadingEditingSppProof(true);
+      const url = await uploadFile(file, "spp");
+      setEditingSpp((prev: any) => (prev ? { ...prev, proofUrl: url } : prev));
+      showMessage("Kwitansi / bukti pembayaran berhasil diunggah!", "success");
+    } catch (err: any) {
+      showMessage(err.message || "Gagal mengunggah kwitansi / bukti pembayaran", "error");
+    } finally {
+      setUploadingEditingSppProof(false);
+      e.target.value = "";
     }
   };
 
@@ -5030,7 +5053,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 w-full">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
                 {[...programsList]
                   .sort((a, b) => (Number(a.orderIndex) || 0) - (Number(b.orderIndex) || 0))
                   .map((prog) => (
@@ -7635,6 +7658,88 @@ _Tata Usaha & Keuangan Sekolah_`;
                       <label className="block text-xs font-bold text-slate-400 mb-1">Tanggal Pembayaran</label>
                       <input type="text" value={editingSpp.paymentDate || ""} onChange={(e) => setEditingSpp({ ...editingSpp, paymentDate: e.target.value })} className="w-full p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white" placeholder="26 Juli 2026" />
                     </div>
+                  </div>
+
+                  {/* UPLOAD BUKTI / KWITANSI PEMBAYARAN */}
+                  <div className="space-y-2 p-3.5 bg-slate-950/70 rounded-2xl border border-slate-800">
+                    <div className="flex items-center justify-between">
+                      <label className="block text-xs font-bold text-slate-300">
+                        Bukti Pembayaran / Kwitansi SPP
+                      </label>
+                      {editingSpp.proofUrl && (
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenPreview(editingSpp.proofUrl, `Bukti Pembayaran SPP - ${editingSpp.month || ""}`)}
+                            className="text-[11px] text-emerald-400 hover:text-emerald-300 flex items-center gap-1 font-bold cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>Lihat Bukti</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingSpp({ ...editingSpp, proofUrl: null })}
+                            className="text-[11px] text-red-400 hover:text-red-300 flex items-center gap-1 font-bold cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                            <span>Hapus</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <label className="flex-1 cursor-pointer">
+                        <div className="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800/80 border border-dashed border-slate-700 hover:border-amber-500/50 rounded-xl text-xs text-slate-300 flex items-center justify-center gap-2 transition">
+                          <Upload className="w-4 h-4 text-amber-400 shrink-0" />
+                          <span>
+                            {uploadingSppProof
+                              ? "Mengunggah bukti..."
+                              : editingSpp.proofUrl
+                              ? "Ganti Bukti Transfer / Kwitansi"
+                              : "Unggah Bukti Transfer / Kwitansi (Maks. 10MB)"}
+                          </span>
+                        </div>
+                        <input
+                          type="file"
+                          accept="image/*,application/pdf"
+                          className="hidden"
+                          disabled={uploadingSppProof}
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            if (file.size > 10 * 1024 * 1024) {
+                              showMessage(`Ukuran file (${(file.size / (1024 * 1024)).toFixed(1)} MB) melebihi batas 10MB`, "error");
+                              e.target.value = "";
+                              return;
+                            }
+                            try {
+                              setUploadingSppProof(true);
+                              const url = await uploadFile(file, "spp");
+                              setEditingSpp({ ...editingSpp, proofUrl: url });
+                              showMessage("Bukti pembayaran / kwitansi berhasil diunggah!", "success");
+                            } catch (err: any) {
+                              showMessage(err.message || "Gagal mengunggah bukti pembayaran", "error");
+                            } finally {
+                              setUploadingSppProof(false);
+                            }
+                          }}
+                        />
+                      </label>
+                    </div>
+
+                    {editingSpp.proofUrl && (
+                      <div className="flex items-center gap-2.5 p-2 bg-slate-900 rounded-xl border border-slate-800 text-[11px] text-slate-400">
+                        <div className="w-8 h-8 rounded-lg overflow-hidden bg-slate-950 shrink-0 border border-slate-800 flex items-center justify-center">
+                          {editingSpp.proofUrl.endsWith(".pdf") ? (
+                            <span className="text-[10px] font-bold text-red-400">PDF</span>
+                          ) : (
+                            <img src={editingSpp.proofUrl} alt="Bukti SPP" className="w-full h-full object-cover" />
+                          )}
+                        </div>
+                        <span className="truncate flex-1 font-mono text-[10px] text-slate-300">{editingSpp.proofUrl}</span>
+                      </div>
+                    )}
                   </div>
                   <div className="flex justify-end gap-3 pt-2 border-t border-slate-800">
                     <button type="button" onClick={() => setEditingSpp(null)} className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl cursor-pointer">Batal</button>

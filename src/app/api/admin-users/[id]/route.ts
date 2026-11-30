@@ -41,9 +41,9 @@ export async function PUT(
     const existingUser = existingUsers[0];
     let newPasswordHash: string | null = null;
     if (typeof password === "string" && password.trim() !== "") {
-      if (password.length < 8) {
+      if (password.length < 6) {
         return NextResponse.json(
-          { success: false, error: "Password minimal 8 karakter" },
+          { success: false, error: "Password minimal 6 karakter" },
           { status: 400 }
         );
       }

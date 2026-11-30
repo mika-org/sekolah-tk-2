@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import { randomBytes } from "node:crypto";
 
 export const BCRYPT_SALT_ROUNDS = 10;
+export const DEFAULT_PARENT_PASSWORD = "123456";
 
 const BCRYPT_HASH_PATTERN = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/;
 const PASSWORD_MANAGER_ROLES = new Set([
@@ -27,8 +28,8 @@ export async function hashPassword(password: string): Promise<string> {
   if (typeof password !== "string" || password.length === 0) {
     throw new Error("Password wajib diisi");
   }
-  if (password.length < 8) {
-    throw new Error("Password minimal 8 karakter");
+  if (password.length < 6) {
+    throw new Error("Password minimal 6 karakter");
   }
 
   return bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
