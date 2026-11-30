@@ -174,8 +174,10 @@ export default function AdminDashboardPage() {
   const [teacherAttTeacherFilter, setTeacherAttTeacherFilter] = useState("ALL");
   const [teacherAttStatusFilter, setTeacherAttStatusFilter] = useState("ALL");
 
-  // Kelola Siswa Class Placement Filter State
+  // Kelola Siswa Class Placement & Branch Filter State
   const [selectedClassStatusFilter, setSelectedClassStatusFilter] = useState<"ALL" | "UNASSIGNED" | "ASSIGNED">("ALL");
+  const [selectedStudentBranchFilter, setSelectedStudentBranchFilter] = useState<string>("ALL");
+  const [modalClassesList, setModalClassesList] = useState<any[]>([]);
 
   // Multi-School & Admin Users States
   const [schoolsList, setSchoolsList] = useState<any[]>([]);
@@ -883,7 +885,7 @@ export default function AdminDashboardPage() {
 
   const loadSchools = async (currentAdmin?: any) => {
     try {
-      const res = await fetch("/api/schools");
+      const res = await fetch("/api/schools?all=true");
       const data = await res.json();
       if (data.success && data.data) {
         setSchoolsList(data.data);
@@ -909,6 +911,21 @@ export default function AdminDashboardPage() {
       console.error(err);
     }
   };
+
+  useEffect(() => {
+    if (editingStudent?.schoolId) {
+      fetch(`/api/classes?schoolId=${editingStudent.schoolId}`)
+        .then((r) => r.json())
+        .then((res) => {
+          if (res.success && res.data) {
+            setModalClassesList(res.data);
+          }
+        })
+        .catch(() => {});
+    } else {
+      setModalClassesList(classesList);
+    }
+  }, [editingStudent?.schoolId, classesList]);
 
   const loadAdminUsers = async () => {
     try {
@@ -5730,6 +5747,42 @@ _Tata Usaha & Keuangan Sekolah_`;
                   {/* SECTION 1: DATA SISWA */}
                   <div className="space-y-3">
                     <h4 className="text-xs font-black uppercase text-emerald-400 tracking-wider">👶 Informasi Murid / Siswa</h4>
+
+                    {/* CABANG SEKOLAH SISWA */}
+                    {!isParent && (
+                      <div className="bg-slate-950/90 p-3.5 rounded-2xl border border-slate-800 space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                            <Building className="w-3.5 h-3.5 text-emerald-400" />
+                            <span>Cabang Sekolah Siswa</span>
+                          </label>
+                          <span className="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full font-semibold">
+                            Pilih cabang jika terjadi kesalahan pendaftaran
+                          </span>
+                        </div>
+                        <SearchableSelect
+                          options={schoolsList.map((sch) => ({
+                            value: sch.id,
+                            label: `🏫 ${sch.name}`,
+                            sublabel: `Kode: ${sch.code} • ${sch.address || sch.level || "Cabang"}`,
+                          }))}
+                          value={editingStudent.schoolId || (selectedSchoolId !== "ALL" ? selectedSchoolId : schoolsList[0]?.id)}
+                          onChange={(newSchoolId) => {
+                            setEditingStudent({
+                              ...editingStudent,
+                              schoolId: newSchoolId,
+                              classId: editingStudent.schoolId !== newSchoolId ? "" : editingStudent.classId,
+                              className: editingStudent.schoolId !== newSchoolId ? "Belum Ada Kelas" : editingStudent.className,
+                            });
+                          }}
+                          placeholder="Pilih Cabang Sekolah..."
+                        />
+                        <p className="text-[10px] text-slate-500">
+                          💡 Jika siswa salah memilih cabang sekolah saat pendaftaran, pilih cabang yang benar di atas. Data siswa dan akun orang tua akan otomatis dialihkan ke cabang tersebut.
+                        </p>
+                      </div>
+                    )}
+
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
                         <label className="block text-xs font-bold text-slate-400 mb-1">Nama Siswa</label>
@@ -5742,14 +5795,15 @@ _Tata Usaha & Keuangan Sekolah_`;
                       <div>
                         <label className="block text-xs font-bold text-slate-400 mb-1">Master Kelas</label>
                         <SearchableSelect
-                          options={classesList.map((c) => ({
+                          options={(modalClassesList.length > 0 ? modalClassesList : classesList).map((c) => ({
                             value: c.id,
                             label: c.name,
                             sublabel: `Wali: ${c.homeroomTeacherName || "-"}`,
                           }))}
-                          value={editingStudent.classId || classesList.find((c) => c.name === editingStudent.className)?.id || ""}
+                          value={editingStudent.classId || (modalClassesList.length > 0 ? modalClassesList : classesList).find((c) => c.name === editingStudent.className)?.id || ""}
                           onChange={(selectedClassId) => {
-                            const foundClass = classesList.find((c) => c.id === selectedClassId);
+                            const list = modalClassesList.length > 0 ? modalClassesList : classesList;
+                            const foundClass = list.find((c) => c.id === selectedClassId);
                             if (foundClass) {
                               setEditingStudent({
                                 ...editingStudent,
@@ -6223,8 +6277,30 @@ _Tata Usaha & Keuangan Sekolah_`;
                       })}
                     </select>
 
+                    {/* FILTER 4: CABANG SEKOLAH */}
+                    {schoolsList.length > 1 && (
+                      <select
+                        value={selectedStudentBranchFilter}
+                        onChange={(e) => setSelectedStudentBranchFilter(e.target.value)}
+                        className="p-2.5 bg-slate-950 border border-slate-800 text-slate-300 rounded-xl text-xs font-bold focus:outline-none focus:border-emerald-500"
+                        title="Filter Berdasarkan Cabang Sekolah"
+                      >
+                        <option value="ALL">🏢 Semua Cabang Sekolah</option>
+                        {schoolsList.map((sch) => {
+                          const countForBranch = studentsList.filter(
+                            (s) => (s.schoolId || s.school?.id) === sch.id
+                          ).length;
+                          return (
+                            <option key={sch.id} value={sch.id}>
+                              🏫 {sch.name} ({countForBranch} Siswa)
+                            </option>
+                          );
+                        })}
+                      </select>
+                    )}
+
                     {/* TOMBOL RESET FILTER */}
-                    {(studentSearchQuery || selectedClassStatusFilter !== "ALL" || selectedClassFilter !== "ALL" || selectedHomeroomFilter !== "ALL") && (
+                    {(studentSearchQuery || selectedClassStatusFilter !== "ALL" || selectedClassFilter !== "ALL" || selectedHomeroomFilter !== "ALL" || selectedStudentBranchFilter !== "ALL") && (
                       <button
                         type="button"
                         onClick={() => {
@@ -6232,6 +6308,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                           setSelectedClassStatusFilter("ALL");
                           setSelectedClassFilter("ALL");
                           setSelectedHomeroomFilter("ALL");
+                          setSelectedStudentBranchFilter("ALL");
                         }}
                         className="p-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer"
                         title="Reset semua filter"
@@ -6296,6 +6373,11 @@ _Tata Usaha & Keuangan Sekolah_`;
                               if (!matchT) return false;
                             }
 
+                            if (selectedStudentBranchFilter !== "ALL") {
+                              const sSchoolId = s.schoolId || s.school?.id;
+                              if (sSchoolId !== selectedStudentBranchFilter) return false;
+                            }
+
                             return true;
                           }).length
                         }
@@ -6304,9 +6386,14 @@ _Tata Usaha & Keuangan Sekolah_`;
                     </span>
                   </div>
 
-                  {(selectedClassFilter !== "ALL" || selectedHomeroomFilter !== "ALL" || selectedClassStatusFilter !== "ALL") && (
+                  {(selectedClassFilter !== "ALL" || selectedHomeroomFilter !== "ALL" || selectedClassStatusFilter !== "ALL" || selectedStudentBranchFilter !== "ALL") && (
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                       <span className="text-slate-500">Filter Aktif:</span>
+                      {selectedStudentBranchFilter !== "ALL" && (
+                        <span className="bg-purple-500/10 text-purple-300 px-2 py-0.5 rounded border border-purple-500/20 font-semibold">
+                          Cabang: {schoolsList.find((sch) => sch.id === selectedStudentBranchFilter)?.name || selectedStudentBranchFilter}
+                        </span>
+                      )}
                       {selectedClassStatusFilter !== "ALL" && (
                         <span className="bg-amber-500/10 text-amber-300 px-2 py-0.5 rounded border border-amber-500/20 font-semibold">
                           Status: {selectedClassStatusFilter === "UNASSIGNED" ? "Belum Berkelas" : "Sudah Berkelas"}
@@ -6377,6 +6464,11 @@ _Tata Usaha & Keuangan Sekolah_`;
                       if (!matchT) return false;
                     }
 
+                    if (selectedStudentBranchFilter !== "ALL") {
+                      const sSchoolId = s.schoolId || s.school?.id;
+                      if (sSchoolId !== selectedStudentBranchFilter) return false;
+                    }
+
                     return true;
                   })
                   .map((s) => {
@@ -6419,8 +6511,13 @@ _Tata Usaha & Keuangan Sekolah_`;
                                 NIM/NISN: <span className="font-mono text-emerald-300 font-bold bg-emerald-950/80 px-1.5 py-0.5 rounded border border-emerald-800/60">{s.nisn}</span>
                               </p>
 
-                              {/* BADGE PLOTTING KELAS & GURU WALI */}
+                              {/* BADGE PLOTTING KELAS & GURU WALI & CABANG SEKOLAH */}
                               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                <span className="inline-flex items-center gap-1 text-[10px] text-purple-300 font-bold bg-purple-500/10 px-2 py-0.5 rounded-md border border-purple-500/20" title="Cabang Sekolah Siswa">
+                                  <Building className="w-3 h-3 text-purple-400 shrink-0" />
+                                  <span>{s.school?.name || schoolsList.find((sch) => sch.id === s.schoolId)?.name || "Smart Kids Sadjati"}</span>
+                                </span>
+
                                 {isUnassigned ? (
                                   <span className="inline-flex items-center gap-1 text-[10px] text-amber-400 font-bold bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
                                     ⚠️ Belum Masuk Kelas
@@ -6543,7 +6640,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                         >
                           <MessageCircle className="w-4 h-4 text-emerald-400" />
                         </button>
-                        <button type="button" onClick={() => setEditingStudent(s)} className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl cursor-pointer" title="Edit Data & Transkrip Siswa"><Edit className="w-4 h-4" /></button>
+                        <button type="button" onClick={() => setEditingStudent(s)} className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl cursor-pointer" title="Edit Data Siswa, Pindah Cabang & Transkrip"><Edit className="w-4 h-4" /></button>
                         {admin?.role !== "GURU" && (
                           <button type="button" onClick={() => handleDeleteStudent(s.id)} className="p-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-xl cursor-pointer" title="Hapus Siswa"><Trash2 className="w-4 h-4" /></button>
                         )}

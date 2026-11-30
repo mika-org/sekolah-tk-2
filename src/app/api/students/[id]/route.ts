@@ -22,6 +22,38 @@ export async function PUT(
     const address = data.address || data.alamat || "-";
     const className = data.className || data.nama_kelas || "Kelas TK A";
     const classId = data.classId || data.id_kelas || null;
+    const schoolId = data.schoolId || data.id_sekolah || null;
+
+    // Check existing student
+    const studentRes: any[] = await prisma.$queryRawUnsafe(
+      `SELECT nama_pengguna, telepon_orang_tua, id_sekolah, id_kelas, nama_kelas FROM "siswa" WHERE "id" = $1 LIMIT 1`,
+      id
+    );
+    if (studentRes.length === 0) {
+      return NextResponse.json({ success: false, error: "Data siswa tidak ditemukan" }, { status: 404 });
+    }
+    const currentStudent = studentRes[0];
+    const targetSchoolId = schoolId || currentStudent.id_sekolah;
+    let finalClassId = classId;
+    let finalClassName = className;
+
+    // If school is changing, verify if class belongs to new school. If not, reset class to null.
+    if (schoolId && schoolId !== currentStudent.id_sekolah) {
+      if (finalClassId) {
+        const clsCheck: any[] = await prisma.$queryRawUnsafe(
+          `SELECT id, nama_kelas FROM "kelas" WHERE "id" = $1 AND "id_sekolah" = $2 LIMIT 1`,
+          finalClassId,
+          schoolId
+        );
+        if (clsCheck.length === 0) {
+          finalClassId = null;
+          finalClassName = "Belum Ada Kelas";
+        }
+      } else {
+        finalClassId = null;
+        finalClassName = "Belum Ada Kelas";
+      }
+    }
 
     // 1. Update Student table (siswa)
     await prisma.$executeRawUnsafe(
@@ -43,12 +75,13 @@ export async function PUT(
         "nilai_semester" = $15,
         "bobot_harian" = $16,
         "bobot_semester" = $17,
+        "id_sekolah" = $18,
         "diperbarui_pada" = NOW() 
-       WHERE "id" = $18`,
+       WHERE "id" = $19`,
       data.name,
       data.nisn,
-      className,
-      classId,
+      finalClassName,
+      finalClassId,
       data.gender || "L",
       data.avatarUrl || "https://i.pravatar.cc/150",
       data.birthPlaceDate || "-",
@@ -62,23 +95,22 @@ export async function PUT(
       data.semesterGrade !== undefined && data.semesterGrade !== null && !isNaN(Number(data.semesterGrade)) ? Number(data.semesterGrade) : 0.0,
       data.dailyWeight !== undefined && data.dailyWeight !== null ? Number(data.dailyWeight) : 40.0,
       data.semesterWeight !== undefined && data.semesterWeight !== null ? Number(data.semesterWeight) : 60.0,
+      targetSchoolId,
       id
     );
 
     // 2. Also sync linked parent user in pengguna_admin if student has a linked parent user
-    const studentRes: any[] = await prisma.$queryRawUnsafe(`SELECT nama_pengguna, telepon_orang_tua FROM "siswa" WHERE "id" = $1 LIMIT 1`, id);
-    if (studentRes.length > 0) {
-      const username = studentRes[0].nama_pengguna;
-      const oldPhone = studentRes[0].telepon_orang_tua;
-      await prisma.$executeRawUnsafe(
-        `UPDATE "pengguna_admin" SET "nama" = $1, "telepon" = $2, "email" = $3, "diperbarui_pada" = NOW() WHERE ("nama_pengguna" = $4 AND "peran" = 'ORANG_TUA') OR ("telepon" = $5 AND "peran" = 'ORANG_TUA')`,
-        parentName,
-        parentPhone,
-        parentEmail,
-        username || "",
-        oldPhone || parentPhone
-      );
-    }
+    const username = currentStudent.nama_pengguna;
+    const oldPhone = currentStudent.telepon_orang_tua;
+    await prisma.$executeRawUnsafe(
+      `UPDATE "pengguna_admin" SET "nama" = $1, "telepon" = $2, "email" = $3, "id_sekolah" = $4, "diperbarui_pada" = NOW() WHERE ("nama_pengguna" = $5 AND "peran" = 'ORANG_TUA') OR ("telepon" = $6 AND "peran" = 'ORANG_TUA')`,
+      parentName,
+      parentPhone,
+      parentEmail,
+      targetSchoolId,
+      username || "",
+      oldPhone || parentPhone
+    );
 
     // 3. Update password if provided
     if (typeof data.password === "string" && data.password.trim() !== "") {
@@ -104,10 +136,11 @@ export async function PUT(
       success: true,
       data: {
         id,
+        schoolId: targetSchoolId,
         name: data.name,
         nisn: data.nisn,
-        className,
-        classId,
+        className: finalClassName,
+        classId: finalClassId,
         gender: data.gender,
         parentName,
         parentPhone,

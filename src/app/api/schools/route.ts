@@ -8,13 +8,15 @@ const isSuperAdmin = (role?: string) => {
   return upper === "SUPER_ADMIN" || upper === "ADMIN_PUSAT";
 };
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
+    const { searchParams } = new URL(req.url);
+    const getAll = searchParams.get("all") === "true";
     const admin = await getAdminFromCookies();
     const where: any = {};
 
-    // Jika user adalah admin cabang atau guru, batasi hanya mengembalikan sekolah miliknya
-    if (admin && admin.role !== "SUPER_ADMIN" && admin.role !== "ADMIN_PUSAT" && admin.schoolId) {
+    // Jika user adalah admin cabang atau guru dan tidak meminta all=true, batasi hanya mengembalikan sekolah miliknya
+    if (!getAll && admin && admin.role !== "SUPER_ADMIN" && admin.role !== "ADMIN_PUSAT" && admin.schoolId) {
       where.id = admin.schoolId;
     }
 
