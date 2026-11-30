@@ -2735,31 +2735,33 @@ _Tata Usaha & Keuangan Sekolah_`;
         : "admin-dark-mode bg-slate-950 text-slate-100 selection:bg-emerald-500 selection:text-white"
     }`}>
       {/* ULTRA-PREMIUM GLASSMORPHISM HEADER */}
-      <header className="bg-slate-900/80 border-b border-slate-800/80 sticky top-0 z-30 backdrop-blur-xl px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex flex-col lg:flex-row items-center justify-between gap-3 sm:gap-4 w-full max-w-full shadow-2xl">
+      <header className="bg-slate-900/80 border-b border-slate-800/80 sticky top-0 z-30 backdrop-blur-xl px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex flex-col xl:flex-row items-center justify-between gap-3 sm:gap-4 w-full max-w-full shadow-2xl">
         {/* BRAND TITLE & BADGES */}
-        <div className="flex items-center gap-3 w-full lg:w-auto shrink-0">
-          <div className="relative w-10 h-10 rounded-2xl bg-linear-to-br from-emerald-500 to-teal-700 p-0.5 shadow-lg shadow-emerald-500/20 shrink-0">
-            <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center font-black text-emerald-400 text-xs">
-              YAP
+        <div className="flex items-center gap-3 w-full xl:w-auto shrink-0 justify-between xl:justify-start">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="relative w-10 h-10 rounded-2xl bg-linear-to-br from-emerald-500 to-teal-700 p-0.5 shadow-lg shadow-emerald-500/20 shrink-0">
+              <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center font-black text-emerald-400 text-xs">
+                YAP
+              </div>
             </div>
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="font-black text-base sm:text-lg text-white tracking-tight truncate">
-                YAPCHI CMS
-              </h1>
-              <span className="inline-flex items-center gap-1 bg-linear-to-r from-emerald-500/20 to-teal-500/20 text-emerald-300 text-[10px] uppercase font-black px-2 py-0.5 rounded-full border border-emerald-500/30 shrink-0">
-                <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
-                Multi-Sekolah
-              </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="font-black text-base sm:text-lg text-white tracking-tight truncate">
+                  YAPCHI CMS
+                </h1>
+                <span className="inline-flex items-center gap-1 bg-linear-to-r from-emerald-500/20 to-teal-500/20 text-emerald-300 text-[10px] uppercase font-black px-2 py-0.5 rounded-full border border-emerald-500/30 shrink-0">
+                  <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
+                  Multi-Sekolah
+                </span>
+              </div>
+              <p className="text-[10px] sm:text-[11px] text-slate-400 truncate">Pusat Pengelolaan Yayasan & Cabang Sekolah</p>
             </div>
-            <p className="text-[10px] sm:text-[11px] text-slate-400 truncate">Pusat Pengelolaan Yayasan & Cabang Sekolah</p>
           </div>
         </div>
 
         {/* CENTER: SCHOOL BRANCH SWITCHER PILL (SUPER ADMIN / ADMIN PUSAT ONLY) */}
         {isSuperAdmin && (
-          <div className="flex items-center gap-2 bg-slate-950/80 border border-slate-800 rounded-2xl px-3 py-1.5 w-full lg:w-72 xl:w-80 shadow-inner shrink-0">
+          <div className="flex items-center gap-2 bg-slate-950/80 border border-slate-800 rounded-2xl px-3 py-1.5 w-full xl:w-72 2xl:w-80 shadow-inner shrink-0">
             <Building className="w-4 h-4 text-emerald-400 shrink-0" />
             <div className="flex-1 min-w-0">
               <SearchableSelect
@@ -2800,7 +2802,7 @@ _Tata Usaha & Keuangan Sekolah_`;
         )}
 
         {/* RIGHT CONTROL ACTIONS */}
-        <div className="flex items-center gap-2 sm:gap-2.5 lg:gap-3 w-full lg:w-auto justify-between sm:justify-end flex-wrap sm:flex-nowrap min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 xl:gap-2.5 w-full xl:w-auto justify-end flex-wrap sm:flex-nowrap shrink-0">
           <div className="hidden 2xl:flex items-center gap-2 text-[11px] text-slate-400 bg-slate-900/60 px-3 py-1.5 rounded-xl border border-slate-800 shrink-0">
             <Clock className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             <span>{currentTime}</span>
@@ -2816,12 +2818,12 @@ _Tata Usaha & Keuangan Sekolah_`;
             {theme === "dark" ? (
               <>
                 <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span className="hidden md:inline">Terang</span>
+                <span className="hidden xl:inline">Terang</span>
               </>
             ) : (
               <>
                 <Moon className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                <span className="hidden md:inline">Gelap</span>
+                <span className="hidden xl:inline">Gelap</span>
               </>
             )}
           </button>
@@ -2834,19 +2836,20 @@ _Tata Usaha & Keuangan Sekolah_`;
             title="Buka Website Sekolah di Tab Baru"
           >
             <ExternalLink className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span className="hidden sm:inline">Lihat Website</span>
-            <span className="sm:hidden text-[11px]">Website</span>
+            <span className="hidden xl:inline">Lihat Website</span>
+            <span className="hidden sm:inline xl:hidden text-[11px]">Website</span>
           </a>
 
-          <div className="flex items-center gap-2 bg-slate-900/90 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-slate-800 min-w-0 max-w-[170px] sm:max-w-[240px] md:max-w-none shrink">
+          {/* USER PROFILE BADGE */}
+          <div className="flex items-center gap-2 bg-slate-900/90 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-slate-800 shrink-0">
             <div className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-black text-xs shrink-0">
               {admin?.name?.charAt(0) || "A"}
             </div>
-            <span className="text-xs font-bold text-slate-200 truncate" title={admin?.name || admin?.username}>
+            <span className="text-xs font-bold text-slate-200 max-w-[80px] sm:max-w-[120px] 2xl:max-w-[160px] truncate" title={admin?.name || admin?.username}>
               {admin?.name || admin?.username}
             </span>
             <span
-              className={`text-[9px] sm:text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap hidden md:inline-flex items-center shrink-0 ${
+              className={`text-[9px] sm:text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap hidden xl:inline-flex items-center shrink-0 ${
                 admin?.role === "ADMIN_PUSAT" || admin?.role === "SUPER_ADMIN"
                   ? "bg-purple-500/20 text-purple-300 border border-purple-500/30"
                   : admin?.role === "ADMIN_SEKOLAH"
@@ -2866,6 +2869,7 @@ _Tata Usaha & Keuangan Sekolah_`;
             </span>
           </div>
 
+          {/* CHANGE PASSWORD BUTTON */}
           <button
             type="button"
             onClick={() =>
@@ -2881,14 +2885,16 @@ _Tata Usaha & Keuangan Sekolah_`;
             title="Ganti Password Akun Anda"
           >
             <Key className="w-3.5 h-3.5 shrink-0 text-amber-400" />
-            <span className="hidden sm:inline">Ganti Password</span>
-            <span className="sm:hidden text-[11px]">Password</span>
+            <span className="hidden xl:inline">Ganti Password</span>
+            <span className="hidden sm:inline xl:hidden text-[11px]">Password</span>
+            <span className="sm:hidden text-[11px]">Pass</span>
           </button>
 
+          {/* LOGOUT BUTTON */}
           <button
             type="button"
             onClick={handleLogout}
-            className="text-xs bg-red-500/10 hover:bg-red-500/20 text-red-400 font-bold px-2.5 sm:px-3.5 py-2 rounded-xl border border-red-500/20 transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="text-xs bg-red-500/10 hover:bg-red-500/20 text-red-400 font-bold px-2.5 sm:px-3 py-2 rounded-xl border border-red-500/20 transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
             title="Keluar dari Akun"
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
