@@ -87,7 +87,12 @@ async function main() {
 
   for (const item of NEW_STUDENTS_SADJATI) {
     const existing = await prisma.student.findUnique({
-      where: { nisn: item.nisn },
+      where: {
+        schoolId_nisn: {
+          schoolId: school.id,
+          nisn: item.nisn,
+        },
+      },
       select: {
         id: true,
         name: true,

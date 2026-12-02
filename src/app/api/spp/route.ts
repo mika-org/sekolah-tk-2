@@ -116,7 +116,12 @@ export async function POST(req: Request) {
 
     let targetStudentId = studentId;
     if (!targetStudentId && nisn) {
-      const st = await prisma.student.findUnique({ where: { nisn } });
+      const st = await prisma.student.findFirst({
+        where: {
+          nisn,
+          ...(admin.schoolId ? { schoolId: admin.schoolId } : {}),
+        },
+      });
       if (st) targetStudentId = st.id;
     }
 

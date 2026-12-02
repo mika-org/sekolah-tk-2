@@ -262,7 +262,7 @@ model Student {
   classId          String?    @map("id_kelas")
   classRoom        ClassRoom? @relation(fields: [classId], references: [id], onDelete: SetNull)
   name             String     @map("nama")
-  nisn             String     @unique @map("nisn")
+  nisn             String     @map("nisn")
   username         String?    @unique @map("nama_pengguna")
   passwordHash     String?    @map("kata_sandi_hash")
   className        String     @map("nama_kelas")
@@ -289,6 +289,7 @@ model Student {
   dailyGrades    DailyGrade[]
   additionalFees AdditionalFee[]
 
+  @@unique([schoolId, nisn])
   @@map("siswa")
 }
 

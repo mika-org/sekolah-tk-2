@@ -67,6 +67,62 @@ import {
   Moon,
 } from "lucide-react";
 
+function PaginationControls({
+  currentPage,
+  totalItems,
+  itemsPerPage,
+  onPageChange,
+  itemLabel = "data",
+}: {
+  currentPage: number;
+  totalItems: number;
+  itemsPerPage: number;
+  onPageChange: (page: number) => void;
+  itemLabel?: string;
+}) {
+  const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+  if (totalItems === 0) return null;
+
+  return (
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-slate-950/90 border border-slate-800 rounded-2xl text-xs w-full shadow-lg">
+      <div className="text-slate-400">
+        Menampilkan{" "}
+        <span className="font-bold text-white">
+          {(currentPage - 1) * itemsPerPage + 1}
+        </span>{" "}
+        -{" "}
+        <span className="font-bold text-white">
+          {Math.min(currentPage * itemsPerPage, totalItems)}
+        </span>{" "}
+        dari{" "}
+        <span className="font-bold text-emerald-400">{totalItems}</span> {itemLabel}
+      </div>
+
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          disabled={currentPage === 1}
+          onClick={() => onPageChange(Math.max(currentPage - 1, 1))}
+          className="px-3.5 py-1.5 bg-slate-900 border border-slate-700 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-all cursor-pointer"
+        >
+          ← Sebelumnya
+        </button>
+        <span className="px-3 py-1.5 bg-slate-900 text-slate-300 rounded-xl font-mono text-[11px] border border-slate-800 font-semibold">
+          Halaman <strong className="text-emerald-400">{currentPage}</strong> dari <strong>{totalPages}</strong>
+        </span>
+        <button
+          type="button"
+          disabled={currentPage >= totalPages}
+          onClick={() => onPageChange(Math.min(currentPage + 1, totalPages))}
+          className="px-3.5 py-1.5 bg-slate-900 border border-slate-700 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-all cursor-pointer"
+        >
+          Selanjutnya →
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminDashboardPage() {
   const router = useRouter();
   const [admin, setAdmin] = useState<any>(null);
@@ -200,6 +256,40 @@ export default function AdminDashboardPage() {
   const [selectedPpdb, setSelectedPpdb] = useState<any | null>(null);
   const [ppdbPage, setPpdbPage] = useState(1);
   const [ppdbItemsPerPage, setPpdbItemsPerPage] = useState(10);
+
+  // Pagination States for All Admin & Finance Sections
+  const [sppPage, setSppPage] = useState(1);
+  const sppItemsPerPage = 12;
+
+  const [sppRecordsPage, setSppRecordsPage] = useState(1);
+  const sppRecordsItemsPerPage = 12;
+
+  const [studentsPage, setStudentsPage] = useState(1);
+  const studentsItemsPerPage = 12;
+
+  const [additionalFeesPage, setAdditionalFeesPage] = useState(1);
+  const additionalFeesItemsPerPage = 12;
+
+  const [attendancePage, setAttendancePage] = useState(1);
+  const attendanceItemsPerPage = 15;
+
+  const [teacherAttPage, setTeacherAttPage] = useState(1);
+  const teacherAttItemsPerPage = 15;
+
+  const [teachersPage, setTeachersPage] = useState(1);
+  const teachersItemsPerPage = 12;
+
+  const [schedulesPage, setSchedulesPage] = useState(1);
+  const schedulesItemsPerPage = 12;
+
+  const [leaveRequestsPage, setLeaveRequestsPage] = useState(1);
+  const leaveRequestsItemsPerPage = 10;
+
+  const [announcementsPage, setAnnouncementsPage] = useState(1);
+  const announcementsItemsPerPage = 10;
+
+  const [usersPage, setUsersPage] = useState(1);
+  const usersItemsPerPage = 10;
 
   const [programsList, setProgramsList] = useState<any[]>([]);
   const [editingProgram, setEditingProgram] = useState<any | null>(null);
@@ -927,6 +1017,32 @@ export default function AdminDashboardPage() {
     }
   }, [editingStudent?.schoolId, classesList]);
 
+  // Reset pagination when filters change
+  useEffect(() => {
+    setSppPage(1);
+    setSppRecordsPage(1);
+  }, [sppSearchQuery, sppStatusFilter, selectedHomeroomFilter, selectedSchoolId]);
+
+  useEffect(() => {
+    setStudentsPage(1);
+  }, [studentSearchQuery, selectedClassStatusFilter, selectedClassFilter, selectedHomeroomFilter, selectedStudentBranchFilter, selectedSchoolId]);
+
+  useEffect(() => {
+    setAdditionalFeesPage(1);
+  }, [additionalFeeSearch, additionalFeeCategoryFilter, additionalFeeStatusFilter, selectedSchoolId]);
+
+  useEffect(() => {
+    setAttendancePage(1);
+  }, [selectedHomeroomFilter, selectedSchoolId]);
+
+  useEffect(() => {
+    setTeacherAttPage(1);
+  }, [teacherAttDateFilter, teacherAttTeacherFilter, teacherAttStatusFilter, selectedSchoolId]);
+
+  useEffect(() => {
+    setLeaveRequestsPage(1);
+  }, [leaveStatusFilter, selectedSchoolId]);
+
   const loadAdminUsers = async () => {
     try {
       const res = await fetch("/api/admin-users");
@@ -1589,27 +1705,63 @@ export default function AdminDashboardPage() {
   };
 
   // Student Handlers
-  const handleSaveStudent = async (e: React.FormEvent) => {
+  const handleSaveStudent = async (e: React.FormEvent, addAnother = false) => {
     e.preventDefault();
     setSaving(true);
     try {
       const isEdit = !!editingStudent?.id;
       const url = isEdit ? `/api/students/${editingStudent.id}` : "/api/students";
       const method = isEdit ? "PUT" : "POST";
+      const resolvedSchoolId =
+        admin?.role === "ADMIN_CABANG" || admin?.role === "ADMIN_SEKOLAH"
+          ? admin.schoolId
+          : editingStudent.schoolId || (selectedSchoolId !== "ALL" ? selectedSchoolId : schoolsList[0]?.id);
 
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...editingStudent,
-          schoolId: editingStudent.schoolId || (selectedSchoolId !== "ALL" ? selectedSchoolId : schoolsList[0]?.id),
+          schoolId: resolvedSchoolId,
         }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.error);
 
-      showMessage(isEdit ? "Data siswa diperbarui" : "Siswa baru ditambahkan", "success");
-      setEditingStudent(null);
+      if (!isEdit && data.parentAccount?.username) {
+        showMessage(
+          `Siswa "${data.data?.name}" berhasil ditambahkan! Akun Ortu: ${data.parentAccount.username} / Pass: ${data.parentAccount.password}`,
+          "success"
+        );
+      } else {
+        showMessage(isEdit ? "Data siswa diperbarui" : "Siswa baru berhasil ditambahkan", "success");
+      }
+
+      if (!isEdit && addAnother) {
+        setEditingStudent({
+          name: "",
+          nisn: "",
+          classId: editingStudent.classId || "",
+          className: editingStudent.className || "Belum Ada Kelas",
+          gender: "L",
+          avatarUrl: "https://i.pravatar.cc/150",
+          birthPlaceDate: "",
+          parentName: "",
+          parentPhone: "",
+          parentEmail: "",
+          address: "",
+          username: "",
+          password: "",
+          createParentAccount: true,
+          attendanceRate: 0.0,
+          dailyGrade: 0.0,
+          semesterGrade: 0.0,
+          averageGrade: 0.0,
+          schoolId: resolvedSchoolId,
+        });
+      } else {
+        setEditingStudent(null);
+      }
       loadDataForSelectedSchool();
     } catch (err: any) {
       showMessage(err.message, "error");
@@ -4548,82 +4700,100 @@ _Tata Usaha & Keuangan Sekolah_`;
               )}
 
               {/* ADMIN USERS TABLE FULL WIDTH */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl w-full">
-                <div className="overflow-x-auto w-full">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-950 text-slate-400 uppercase tracking-wider font-bold">
-                      <tr>
-                        <th className="p-4">Nama Lengkap</th>
-                        <th className="p-4">Username</th>
-                        <th className="p-4">Role Hak Akses</th>
-                        <th className="p-4">Cabang Sekolah Assigned</th>
-                        <th className="p-4 text-center">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-800/60 text-slate-300">
-                      {adminUsersList.map((userItem) => (
-                        <tr key={userItem.id} className="hover:bg-slate-800/40 transition-colors">
-                          <td className="p-4">
-                            <div className="flex items-center gap-3">
-                              <div className="w-9 h-9 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center font-black text-sm border border-purple-500/30">
-                                {userItem.name?.charAt(0) || "A"}
-                              </div>
-                              <span className="font-extrabold text-white text-sm">{userItem.name}</span>
-                            </div>
-                          </td>
-                          <td className="p-4 font-mono font-bold text-purple-300">
-                            {userItem.username}
-                          </td>
-                          <td className="p-4 whitespace-nowrap">
-                            <span
-                              className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider whitespace-nowrap ${
-                                userItem.role === "SUPER_ADMIN" || userItem.role === "ADMIN_PUSAT"
-                                  ? "bg-purple-500/20 text-purple-300 border border-purple-500/30"
-                                  : userItem.role === "GURU"
-                                  ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                                  : userItem.role === "ORTU" || userItem.role === "ORANG_TUA"
-                                  ? "bg-blue-500/20 text-blue-300 border border-blue-500/30"
-                                  : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                              }`}
-                            >
-                              {userItem.role === "SUPER_ADMIN" || userItem.role === "ADMIN_PUSAT"
-                                ? "👑 Super Admin"
-                                : userItem.role === "GURU"
-                                ? "👨‍🏫 Guru / Pengajar"
-                                : userItem.role === "ORTU" || userItem.role === "ORANG_TUA"
-                                ? "👨‍👩‍👧 Wali Murid"
-                                : "🏫 Admin Cabang"}
-                            </span>
-                          </td>
-                          <td className="p-4 font-bold text-slate-300">
-                            {userItem.role === "SUPER_ADMIN"
-                              ? "🏢 Semua Sekolah (Yayasan Level)"
-                              : userItem.school?.name || "Cabang Belum Diset"}
-                          </td>
-                          <td className="p-4 text-center">
-                            <div className="flex items-center justify-center gap-2">
-                              <button
-                                onClick={() => setEditingAdminUser(userItem)}
-                                className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition-colors"
-                              >
-                                <Edit className="w-4 h-4" />
-                              </button>
-                              <button
-                                onClick={() => handleDeleteAdminUser(userItem.id)}
-                                disabled={admin?.id === userItem.id}
-                                className="p-2 text-red-400 hover:bg-red-500/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl transition-colors"
-                                title={admin?.id === userItem.id ? "Tidak dapat menghapus diri sendiri" : "Hapus User Admin"}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+              {(() => {
+                const paginatedUsers = adminUsersList.slice(
+                  (usersPage - 1) * usersItemsPerPage,
+                  usersPage * usersItemsPerPage
+                );
+
+                return (
+                  <div className="space-y-4 w-full">
+                    <div className="bg-slate-900/80 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl w-full">
+                      <div className="overflow-x-auto w-full">
+                        <table className="w-full text-left text-xs">
+                          <thead className="bg-slate-950 text-slate-400 uppercase tracking-wider font-bold">
+                            <tr>
+                              <th className="p-4">Nama Lengkap</th>
+                              <th className="p-4">Username</th>
+                              <th className="p-4">Role Hak Akses</th>
+                              <th className="p-4">Cabang Sekolah Assigned</th>
+                              <th className="p-4 text-center">Aksi</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                            {paginatedUsers.map((userItem) => (
+                              <tr key={userItem.id} className="hover:bg-slate-800/40 transition-colors">
+                                <td className="p-4">
+                                  <div className="flex items-center gap-3">
+                                    <div className="w-9 h-9 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center font-black text-sm border border-purple-500/30">
+                                      {userItem.name?.charAt(0) || "A"}
+                                    </div>
+                                    <span className="font-extrabold text-white text-sm">{userItem.name}</span>
+                                  </div>
+                                </td>
+                                <td className="p-4 font-mono font-bold text-purple-300">
+                                  {userItem.username}
+                                </td>
+                                <td className="p-4 whitespace-nowrap">
+                                  <span
+                                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider whitespace-nowrap ${
+                                      userItem.role === "SUPER_ADMIN" || userItem.role === "ADMIN_PUSAT"
+                                        ? "bg-purple-500/20 text-purple-300 border border-purple-500/30"
+                                        : userItem.role === "GURU"
+                                        ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                                        : userItem.role === "ORTU" || userItem.role === "ORANG_TUA"
+                                        ? "bg-blue-500/20 text-blue-300 border border-blue-500/30"
+                                        : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                                    }`}
+                                  >
+                                    {userItem.role === "SUPER_ADMIN" || userItem.role === "ADMIN_PUSAT"
+                                      ? "👑 Super Admin"
+                                      : userItem.role === "GURU"
+                                      ? "👨‍🏫 Guru / Pengajar"
+                                      : userItem.role === "ORTU" || userItem.role === "ORANG_TUA"
+                                      ? "👨‍👩‍👧 Wali Murid"
+                                      : "🏫 Admin Cabang"}
+                                  </span>
+                                </td>
+                                <td className="p-4 font-bold text-slate-300">
+                                  {userItem.role === "SUPER_ADMIN"
+                                    ? "🏢 Semua Sekolah (Yayasan Level)"
+                                    : userItem.school?.name || "Cabang Belum Diset"}
+                                </td>
+                                <td className="p-4 text-center">
+                                  <div className="flex items-center justify-center gap-2">
+                                    <button
+                                      onClick={() => setEditingAdminUser(userItem)}
+                                      className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition-colors"
+                                    >
+                                      <Edit className="w-4 h-4" />
+                                    </button>
+                                    <button
+                                      onClick={() => handleDeleteAdminUser(userItem.id)}
+                                      disabled={admin?.id === userItem.id}
+                                      className="p-2 text-red-400 hover:bg-red-500/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl transition-colors"
+                                      title={admin?.id === userItem.id ? "Tidak dapat menghapus diri sendiri" : "Hapus User Admin"}
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <PaginationControls
+                      currentPage={usersPage}
+                      totalItems={adminUsersList.length}
+                      itemsPerPage={usersItemsPerPage}
+                      onPageChange={setUsersPage}
+                      itemLabel="user admin"
+                    />
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -5528,125 +5698,142 @@ _Tata Usaha & Keuangan Sekolah_`;
                 <div className="text-center py-12 bg-slate-900/50 rounded-3xl border border-dashed border-slate-800">
                   <p className="text-sm text-slate-400">Belum ada data guru untuk cabang sekolah ini.</p>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 w-full">
-                  {[...teachersList]
-                    .sort((a, b) => (Number(a.orderIndex) || 0) - (Number(b.orderIndex) || 0) || a.name.localeCompare(b.name))
-                    .map((teacher) => (
-                    <div
-                      key={teacher.id}
-                      className="bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 rounded-3xl p-6 space-y-4 flex flex-col justify-between transition-all shadow-xl group"
-                    >
-                      <div className="space-y-3 flex flex-col items-center text-center">
+              ) : (() => {
+                const sortedTeachers = [...teachersList].sort(
+                  (a, b) => (Number(a.orderIndex) || 0) - (Number(b.orderIndex) || 0) || a.name.localeCompare(b.name)
+                );
+                const paginatedTeachers = sortedTeachers.slice(
+                  (teachersPage - 1) * teachersItemsPerPage,
+                  teachersPage * teachersItemsPerPage
+                );
+
+                return (
+                  <div className="space-y-4 w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 w-full">
+                      {paginatedTeachers.map((teacher) => (
                         <div
-                          className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-emerald-500/30 bg-slate-950 flex items-center justify-center select-none"
-                          onContextMenu={(e) => e.preventDefault()}
+                          key={teacher.id}
+                          className="bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 rounded-3xl p-6 space-y-4 flex flex-col justify-between transition-all shadow-xl group"
                         >
-                          {teacher.photoUrl ? (
-                            <>
-                              <Image
-                                src={teacher.photoUrl}
-                                alt={teacher.name}
-                                fill
-                                sizes="96px"
-                                draggable={false}
-                                onContextMenu={(e) => e.preventDefault()}
-                                className="object-cover pointer-events-none select-none"
-                              />
-                              <div
-                                className="absolute inset-0 z-10 select-none cursor-default"
-                                onContextMenu={(e) => e.preventDefault()}
-                                onDragStart={(e) => e.preventDefault()}
-                              />
-                            </>
-                          ) : (
-                            <Users className="w-10 h-10 text-emerald-400" />
-                          )}
-                        </div>
-
-                        <div className="flex items-center gap-1.5 flex-wrap justify-center">
-                          <span className="text-[10px] uppercase font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
-                            {teacher.school?.name}
-                          </span>
-                          <span className="text-[10px] font-mono font-bold text-slate-300 bg-slate-800/90 px-2 py-0.5 rounded-full border border-slate-700">
-                            Urutan: #{teacher.orderIndex || 0}
-                          </span>
-                          <div className="flex items-center bg-slate-950/80 rounded-lg border border-slate-800 p-0.5">
-                            <button
-                              type="button"
-                              onClick={() => handleSwapOrder("teachers", teacher, "up")}
-                              className="p-1 text-slate-400 hover:text-emerald-400 hover:bg-slate-800 rounded transition cursor-pointer"
-                              title="Geser Urutan Naik (▲)"
+                          <div className="space-y-3 flex flex-col items-center text-center">
+                            <div
+                              className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-emerald-500/30 bg-slate-950 flex items-center justify-center select-none"
+                              onContextMenu={(e) => e.preventDefault()}
                             >
-                              <ChevronUp className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleSwapOrder("teachers", teacher, "down")}
-                              className="p-1 text-slate-400 hover:text-emerald-400 hover:bg-slate-800 rounded transition cursor-pointer"
-                              title="Geser Urutan Turun (▼)"
-                            >
-                              <ChevronDown className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-
-                        <div>
-                          <h3 className="font-extrabold text-base text-white group-hover:text-emerald-400 transition-colors">
-                            {teacher.name}
-                          </h3>
-                          <p className="text-xs text-emerald-300 font-semibold mt-0.5">{teacher.role}</p>
-                          {teacher.education && (
-                            <p className="text-[11px] text-slate-400 mt-1">{teacher.education}</p>
-                          )}
-                          {(teacher.email || teacher.phone) && (
-                            <div className="flex flex-col gap-0.5 mt-1.5 text-[10px] text-slate-300 font-mono bg-slate-950/60 px-2 py-1 rounded-lg border border-slate-800/80">
-                              {teacher.email && <span>📧 {teacher.email}</span>}
-                              {teacher.phone && <span>📞 {teacher.phone}</span>}
+                              {teacher.photoUrl ? (
+                                <>
+                                  <Image
+                                    src={teacher.photoUrl}
+                                    alt={teacher.name}
+                                    fill
+                                    sizes="96px"
+                                    draggable={false}
+                                    onContextMenu={(e) => e.preventDefault()}
+                                    className="object-cover pointer-events-none select-none"
+                                  />
+                                  <div
+                                    className="absolute inset-0 z-10 select-none cursor-default"
+                                    onContextMenu={(e) => e.preventDefault()}
+                                    onDragStart={(e) => e.preventDefault()}
+                                  />
+                                </>
+                              ) : (
+                                <Users className="w-10 h-10 text-emerald-400" />
+                              )}
                             </div>
-                          )}
-                        </div>
 
-                        {teacher.bio && (
-                          <p className="text-xs text-slate-300 italic bg-slate-950/80 p-3 rounded-2xl border border-slate-800 w-full">
-                            &quot;{teacher.bio}&quot;
-                          </p>
-                        )}
-                      </div>
+                            <div className="flex items-center gap-1.5 flex-wrap justify-center">
+                              <span className="text-[10px] uppercase font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+                                {teacher.school?.name}
+                              </span>
+                              <span className="text-[10px] font-mono font-bold text-slate-300 bg-slate-800/90 px-2 py-0.5 rounded-full border border-slate-700">
+                                Urutan: #{teacher.orderIndex || 0}
+                              </span>
+                              <div className="flex items-center bg-slate-950/80 rounded-lg border border-slate-800 p-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleSwapOrder("teachers", teacher, "up")}
+                                  className="p-1 text-slate-400 hover:text-emerald-400 hover:bg-slate-800 rounded transition cursor-pointer"
+                                  title="Geser Urutan Naik (▲)"
+                                >
+                                  <ChevronUp className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleSwapOrder("teachers", teacher, "down")}
+                                  className="p-1 text-slate-400 hover:text-emerald-400 hover:bg-slate-800 rounded transition cursor-pointer"
+                                  title="Geser Urutan Turun (▼)"
+                                >
+                                  <ChevronDown className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
 
-                      <div className="pt-2 border-t border-slate-800/80">
-                        <button
-                          onClick={() => handleShowTeacherCredentials(teacher.id)}
-                          className="w-full py-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer mb-2"
-                        >
-                          <Key className="w-3.5 h-3.5 text-emerald-400" />
-                          <span>Akun Login & QR Presensi</span>
-                        </button>
+                            <div>
+                              <h3 className="font-extrabold text-base text-white group-hover:text-emerald-400 transition-colors">
+                                {teacher.name}
+                              </h3>
+                              <p className="text-xs text-emerald-300 font-semibold mt-0.5">{teacher.role}</p>
+                              {teacher.education && (
+                                <p className="text-[11px] text-slate-400 mt-1">{teacher.education}</p>
+                              )}
+                              {(teacher.email || teacher.phone) && (
+                                <div className="flex flex-col gap-0.5 mt-1.5 text-[10px] text-slate-300 font-mono bg-slate-950/60 px-2 py-1 rounded-lg border border-slate-800/80">
+                                  {teacher.email && <span>📧 {teacher.email}</span>}
+                                  {teacher.phone && <span>📞 {teacher.phone}</span>}
+                                </div>
+                              )}
+                            </div>
 
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-500 text-[11px]">Urutan: #{teacher.orderIndex}</span>
-                          <div className="flex items-center gap-2">
+                            {teacher.bio && (
+                              <p className="text-xs text-slate-300 italic bg-slate-950/80 p-3 rounded-2xl border border-slate-800 w-full">
+                                &quot;{teacher.bio}&quot;
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="pt-2 border-t border-slate-800/80">
                             <button
-                              onClick={() => setEditingTeacher(teacher)}
-                              className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl cursor-pointer"
-                              title="Edit Data Guru"
+                              onClick={() => handleShowTeacherCredentials(teacher.id)}
+                              className="w-full py-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer mb-2"
                             >
-                              <Edit className="w-4 h-4" />
+                              <Key className="w-3.5 h-3.5 text-emerald-400" />
+                              <span>Akun Login & QR Presensi</span>
                             </button>
-                            <button
-                              onClick={() => handleDeleteTeacher(teacher.id)}
-                              className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-xl cursor-pointer"
-                              title="Hapus Guru"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="text-slate-500 text-[11px]">Urutan: #{teacher.orderIndex}</span>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  onClick={() => setEditingTeacher(teacher)}
+                                  className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl cursor-pointer"
+                                  title="Edit Data Guru"
+                                >
+                                  <Edit className="w-4 h-4" />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteTeacher(teacher.id)}
+                                  className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-xl cursor-pointer"
+                                  title="Hapus Guru"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
                           </div>
                         </div>
-                      </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              )}
+                    <PaginationControls
+                      currentPage={teachersPage}
+                      totalItems={sortedTeachers.length}
+                      itemsPerPage={teachersItemsPerPage}
+                      onPageChange={setTeachersPage}
+                      itemLabel="guru"
+                    />
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -5691,28 +5878,41 @@ _Tata Usaha & Keuangan Sekolah_`;
                   </button>
                   {admin?.role !== "GURU" && (
                     <button
-                      onClick={() =>
+                      type="button"
+                      onClick={() => {
+                        const defaultBranchId =
+                          admin?.role === "ADMIN_CABANG" || admin?.role === "ADMIN_SEKOLAH"
+                            ? admin.schoolId
+                            : selectedSchoolId !== "ALL"
+                            ? selectedSchoolId
+                            : schoolsList[0]?.id;
                         setEditingStudent({
                           name: "",
-                          nisn: `2122${Math.floor(1000 + Math.random() * 9000)}`,
-                          className: "Kelas TK A",
+                          nisn: "",
+                          classId: "",
+                          className: "Belum Ada Kelas",
                           gender: "L",
                           avatarUrl: "https://i.pravatar.cc/150",
-                          birthPlaceDate: "Karawang, 01 Jan 2021",
+                          birthPlaceDate: "",
                           parentName: "",
                           parentPhone: "",
+                          parentEmail: "",
                           address: "",
+                          username: "",
+                          password: "",
+                          createParentAccount: true,
                           attendanceRate: 0.0,
                           dailyGrade: 0.0,
                           semesterGrade: 0.0,
                           averageGrade: 0.0,
-                          schoolId: selectedSchoolId !== "ALL" ? selectedSchoolId : schoolsList[0]?.id,
-                        })
-                      }
-                      className="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/30 cursor-pointer"
+                          schoolId: defaultBranchId,
+                        });
+                      }}
+                      className="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/30 cursor-pointer transition-all"
+                      title="Input manual data siswa baru beserta akun orang tua"
                     >
                       <Plus className="w-4 h-4" />
-                      <span>Tambah Siswa</span>
+                      <span>Input Manual Siswa</span>
                     </button>
                   )}
                 </div>
@@ -5729,9 +5929,11 @@ _Tata Usaha & Keuangan Sekolah_`;
                             👶
                           </div>
                           <div>
-                            <h3 className="font-bold text-white text-base">{editingStudent.id ? "Edit Data Siswa & Orang Tua" : "Tambah Siswa & Orang Tua Baru"}</h3>
+                            <h3 className="font-bold text-white text-base">
+                              {editingStudent.id ? "Edit Data Siswa & Orang Tua" : "Input Manual Siswa Baru"}
+                            </h3>
                             <span className="text-xs text-emerald-400 font-semibold bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-                              ID: {editingStudent.id || "BARU"}
+                              {editingStudent.id ? `ID: ${editingStudent.id}` : "Pendaftaran Manual Admin"}
                             </span>
                           </div>
                         </div>
@@ -5757,40 +5959,52 @@ _Tata Usaha & Keuangan Sekolah_`;
                             <span>Cabang Sekolah Siswa</span>
                           </label>
                           <span className="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full font-semibold">
-                            Pilih cabang jika terjadi kesalahan pendaftaran
+                            {admin?.role === "ADMIN_CABANG" || admin?.role === "ADMIN_SEKOLAH"
+                              ? "Terkunci sesuai cabang Anda"
+                              : editingStudent.id
+                              ? "Pilih cabang jika terjadi kesalahan pendaftaran"
+                              : "Pilih cabang tempat siswa terdaftar"}
                           </span>
                         </div>
-                        <SearchableSelect
-                          options={schoolsList.map((sch) => ({
-                            value: sch.id,
-                            label: `🏫 ${sch.name}`,
-                            sublabel: `Kode: ${sch.code} • ${sch.address || sch.level || "Cabang"}`,
-                          }))}
-                          value={editingStudent.schoolId || (selectedSchoolId !== "ALL" ? selectedSchoolId : schoolsList[0]?.id)}
-                          onChange={(newSchoolId) => {
-                            setEditingStudent({
-                              ...editingStudent,
-                              schoolId: newSchoolId,
-                              classId: editingStudent.schoolId !== newSchoolId ? "" : editingStudent.classId,
-                              className: editingStudent.schoolId !== newSchoolId ? "Belum Ada Kelas" : editingStudent.className,
-                            });
-                          }}
-                          placeholder="Pilih Cabang Sekolah..."
-                        />
-                        <p className="text-[10px] text-slate-500">
-                          💡 Jika siswa salah memilih cabang sekolah saat pendaftaran, pilih cabang yang benar di atas. Data siswa dan akun orang tua akan otomatis dialihkan ke cabang tersebut.
-                        </p>
+                        {admin?.role === "ADMIN_CABANG" || admin?.role === "ADMIN_SEKOLAH" ? (
+                          <div className="w-full p-3 bg-slate-900 border border-slate-800 rounded-xl text-xs font-bold text-emerald-300 flex items-center gap-2">
+                            <span>🏫</span>
+                            <span>{schoolsList.find((sch) => sch.id === admin.schoolId)?.name || admin.schoolName || "Cabang Sekolah"}</span>
+                          </div>
+                        ) : (
+                          <SearchableSelect
+                            options={schoolsList.map((sch) => ({
+                              value: sch.id,
+                              label: `🏫 ${sch.name}`,
+                              sublabel: `Kode: ${sch.code} • ${sch.address || sch.level || "Cabang"}`,
+                            }))}
+                            value={editingStudent.schoolId || (selectedSchoolId !== "ALL" ? selectedSchoolId : schoolsList[0]?.id)}
+                            onChange={(newSchoolId) => {
+                              setEditingStudent({
+                                ...editingStudent,
+                                schoolId: newSchoolId,
+                                classId: editingStudent.schoolId !== newSchoolId ? "" : editingStudent.classId,
+                                className: editingStudent.schoolId !== newSchoolId ? "Belum Ada Kelas" : editingStudent.className,
+                              });
+                            }}
+                            placeholder="Pilih Cabang Sekolah..."
+                          />
+                        )}
                       </div>
                     )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-xs font-bold text-slate-400 mb-1">Nama Siswa</label>
-                        <input type="text" required value={editingStudent.name || ""} onChange={(e) => setEditingStudent({ ...editingStudent, name: e.target.value })} className="w-full p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white" placeholder="Nama lengkap siswa" />
+                        <label className="block text-xs font-bold text-slate-400 mb-1">
+                          Nama Lengkap Siswa <span className="text-rose-400">*</span>
+                        </label>
+                        <input type="text" required value={editingStudent.name || ""} onChange={(e) => setEditingStudent({ ...editingStudent, name: e.target.value })} className="w-full p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white" placeholder="Contoh: Muhammad Azka Reifansyah" />
                       </div>
                       <div>
-                        <label className="block text-xs font-bold text-slate-400 mb-1">NISN / No Induk</label>
-                        <input type="text" required value={editingStudent.nisn || ""} onChange={(e) => setEditingStudent({ ...editingStudent, nisn: e.target.value })} className="w-full p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white" placeholder="1001" />
+                        <label className="block text-xs font-bold text-slate-400 mb-1">
+                          NIM / NISN <span className="text-rose-400">*</span>
+                        </label>
+                        <input type="text" required value={editingStudent.nisn || ""} onChange={(e) => setEditingStudent({ ...editingStudent, nisn: e.target.value })} className="w-full p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white font-mono" placeholder="Contoh: 041 atau 215" />
                       </div>
                       <div>
                         <label className="block text-xs font-bold text-slate-400 mb-1">Master Kelas</label>
@@ -5857,24 +6071,70 @@ _Tata Usaha & Keuangan Sekolah_`;
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-xs font-bold text-slate-400 mb-1">Alamat Rumah Orang Tua / Wali</label>
-                        <input type="text" value={editingStudent.address || ""} onChange={(e) => setEditingStudent({ ...editingStudent, address: e.target.value })} className="w-full p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white" placeholder="Sadjati, Karawang" />
+                        <input type="text" value={editingStudent.address || ""} onChange={(e) => setEditingStudent({ ...editingStudent, address: e.target.value })} className="w-full p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white" placeholder="Perum Sadjati Garden City Blok C1 No 30" />
                       </div>
-                      <div>
-                        <label className="block text-xs font-bold text-purple-400 mb-1">
-                          Kata Sandi Akun Portal Ortu {editingStudent.id ? "(Kosongkan jika tidak diubah)" : "(Min. 8 karakter)"}
-                        </label>
-                        <input
-                          type="password"
-                          value={editingStudent.password || ""}
-                          onChange={(e) => setEditingStudent({ ...editingStudent, password: e.target.value })}
-                          className="w-full p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-600 focus:border-purple-500 focus:outline-none"
-                          placeholder="••••••••"
-                        />
-                      </div>
+                      {editingStudent.id ? (
+                        <div>
+                          <label className="block text-xs font-bold text-purple-400 mb-1">
+                            Kata Sandi Akun Portal Ortu (Kosongkan jika tidak diubah)
+                          </label>
+                          <input
+                            type="password"
+                            value={editingStudent.password || ""}
+                            onChange={(e) => setEditingStudent({ ...editingStudent, password: e.target.value })}
+                            className="w-full p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-600 focus:border-purple-500 focus:outline-none"
+                            placeholder="••••••••"
+                          />
+                        </div>
+                      ) : (
+                        <div className="flex items-end">
+                          <label className="flex items-center gap-2.5 w-full p-3.5 bg-purple-950/30 border border-purple-500/30 rounded-xl cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={editingStudent.createParentAccount !== false}
+                              onChange={(e) => setEditingStudent({ ...editingStudent, createParentAccount: e.target.checked })}
+                              className="w-4 h-4 accent-purple-500 rounded cursor-pointer"
+                            />
+                            <span className="text-xs font-bold text-purple-200">
+                              Otomatis buat akun login orang tua (default: 123456)
+                            </span>
+                          </label>
+                        </div>
+                      )}
                     </div>
+
+                    {!editingStudent.id && editingStudent.createParentAccount !== false && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-purple-950/20 p-3.5 rounded-2xl border border-purple-500/20">
+                        <div>
+                          <label className="block text-xs font-bold text-purple-300 mb-1">
+                            Username Akun Ortu (Opsional)
+                          </label>
+                          <input
+                            type="text"
+                            value={editingStudent.username || ""}
+                            onChange={(e) => setEditingStudent({ ...editingStudent, username: e.target.value })}
+                            className="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white font-mono placeholder-slate-500 focus:border-purple-500 focus:outline-none"
+                            placeholder="Kosongkan untuk otomatis dari nama siswa"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-purple-300 mb-1">
+                            Password Akun Ortu (Opsional, default: 123456)
+                          </label>
+                          <input
+                            type="password"
+                            value={editingStudent.password || ""}
+                            onChange={(e) => setEditingStudent({ ...editingStudent, password: e.target.value })}
+                            className="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:border-purple-500 focus:outline-none"
+                            placeholder="Kosongkan untuk password default 123456"
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
 
-                  {/* SECTION 3: INPUT NILAI HARIAN, SEMESTER, TRANSKRIP NILAI -> NILAI AKHIR */}
+                  {/* SECTION 3: INPUT NILAI HARIAN, SEMESTER, TRANSKRIP NILAI -> NILAI AKHIR (HANYA SAAT EDIT) */}
+                  {editingStudent.id && (
                   <div className="space-y-4 pt-3 border-t border-slate-800">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
                       <div>
@@ -6022,11 +6282,22 @@ _Tata Usaha & Keuangan Sekolah_`;
                       </div>
                     </div>
                   </div>
+                  )}
 
-                  <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
+                  <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-slate-800">
                     <button type="button" onClick={() => setEditingStudent(null)} className="px-5 py-2.5 bg-slate-800 text-slate-300 text-xs font-bold rounded-xl hover:bg-slate-700 cursor-pointer">Batal</button>
-                    <button type="submit" disabled={saving} className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-emerald-600/30 cursor-pointer">
-                      {saving ? "Menyimpan..." : "Simpan Data Siswa & Transkrip"}
+                    {!editingStudent.id && (
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={(e) => handleSaveStudent(e as any, true)}
+                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-lg shadow-blue-600/20 cursor-pointer"
+                      >
+                        {saving ? "Menyimpan..." : "Simpan & Input Lagi"}
+                      </button>
+                    )}
+                    <button type="submit" disabled={saving} className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-lg shadow-emerald-600/30 cursor-pointer">
+                      {saving ? "Menyimpan..." : editingStudent.id ? "Simpan Data Siswa & Transkrip" : "Simpan Siswa Baru"}
                     </button>
                   </div>
                 </form>
@@ -6156,9 +6427,71 @@ _Tata Usaha & Keuangan Sekolah_`;
               )}
 
               {/* FILTER & SEARCH BAR SISWA (NIM/NISN, PLOTTING KELAS & WALI KELAS) */}
-              <div className="bg-slate-900/80 p-4 rounded-3xl border border-slate-800 shadow-lg w-full space-y-3">
-                <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-                  <div className="relative flex-1 w-full">
+              {(() => {
+                const filteredStudents = studentsList.filter((s) => {
+                  const mc = classesList.find(
+                    (c) => (s.classId && c.id === s.classId) || (s.className && c.name?.toLowerCase().trim() === s.className?.toLowerCase().trim())
+                  );
+                  const studentClassName = mc?.name || s.className || "";
+                  const studentClassId = mc?.id || s.classId || "";
+                  const isUnassigned =
+                    !studentClassName ||
+                    studentClassName === "Belum Ada Kelas" ||
+                    studentClassName === "-" ||
+                    studentClassName.toLowerCase().includes("belum") ||
+                    (!s.classId && !mc);
+
+                  const studentTeacherName = (mc?.homeroomTeacherName || s.classRoom?.homeroomTeacherName || s.homeroomTeacherName || "").trim();
+
+                  const matchSearch =
+                    !studentSearchQuery ||
+                    s.name.toLowerCase().includes(studentSearchQuery.toLowerCase()) ||
+                    (s.nisn && s.nisn.toLowerCase().includes(studentSearchQuery.toLowerCase())) ||
+                    (s.parentName && s.parentName.toLowerCase().includes(studentSearchQuery.toLowerCase())) ||
+                    (s.username && s.username.toLowerCase().includes(studentSearchQuery.toLowerCase()));
+
+                  if (!matchSearch) return false;
+                  if (selectedClassStatusFilter === "UNASSIGNED" && !isUnassigned) return false;
+                  if (selectedClassStatusFilter === "ASSIGNED" && isUnassigned) return false;
+
+                  if (selectedClassFilter !== "ALL") {
+                    if (selectedClassFilter === "UNASSIGNED") {
+                      if (!isUnassigned) return false;
+                    } else {
+                      const matchCls =
+                        studentClassId === selectedClassFilter ||
+                        studentClassName.toLowerCase().trim() === selectedClassFilter.toLowerCase().trim();
+                      if (!matchCls) return false;
+                    }
+                  }
+
+                  if (selectedHomeroomFilter !== "ALL") {
+                    const targetTeacher = selectedHomeroomFilter.toLowerCase().trim();
+                    const matchT =
+                      studentTeacherName.toLowerCase().trim() === targetTeacher ||
+                      studentTeacherName.toLowerCase().includes(targetTeacher) ||
+                      targetTeacher.includes(studentTeacherName.toLowerCase());
+                    if (!matchT) return false;
+                  }
+
+                  if (selectedStudentBranchFilter !== "ALL") {
+                    const sSchoolId = s.schoolId || s.school?.id;
+                    if (sSchoolId !== selectedStudentBranchFilter) return false;
+                  }
+
+                  return true;
+                });
+
+                const paginatedStudents = filteredStudents.slice(
+                  (studentsPage - 1) * studentsItemsPerPage,
+                  studentsPage * studentsItemsPerPage
+                );
+
+                return (
+                  <div className="space-y-4 w-full">
+                    <div className="bg-slate-900/80 p-4 rounded-3xl border border-slate-800 shadow-lg w-full space-y-3">
+                      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                        <div className="relative flex-1 w-full">
                     <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                     <input
                       type="text"
@@ -6325,63 +6658,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                   <div className="flex items-center gap-2">
                     <span>
                       Menampilkan{" "}
-                      <strong className="text-white font-bold">
-                        {
-                          studentsList.filter((s) => {
-                            const mc = classesList.find(
-                              (c) => (s.classId && c.id === s.classId) || (s.className && c.name?.toLowerCase().trim() === s.className?.toLowerCase().trim())
-                            );
-                            const studentClassName = mc?.name || s.className || "";
-                            const studentClassId = mc?.id || s.classId || "";
-                            const isUnassigned =
-                              !studentClassName ||
-                              studentClassName === "Belum Ada Kelas" ||
-                              studentClassName === "-" ||
-                              studentClassName.toLowerCase().includes("belum") ||
-                              (!s.classId && !mc);
-
-                            const studentTeacherName = (mc?.homeroomTeacherName || s.classRoom?.homeroomTeacherName || s.homeroomTeacherName || "").trim();
-
-                            const matchSearch =
-                              !studentSearchQuery ||
-                              s.name.toLowerCase().includes(studentSearchQuery.toLowerCase()) ||
-                              (s.nisn && s.nisn.toLowerCase().includes(studentSearchQuery.toLowerCase())) ||
-                              (s.parentName && s.parentName.toLowerCase().includes(studentSearchQuery.toLowerCase())) ||
-                              (s.username && s.username.toLowerCase().includes(studentSearchQuery.toLowerCase()));
-
-                            if (!matchSearch) return false;
-                            if (selectedClassStatusFilter === "UNASSIGNED" && !isUnassigned) return false;
-                            if (selectedClassStatusFilter === "ASSIGNED" && isUnassigned) return false;
-
-                            if (selectedClassFilter !== "ALL") {
-                              if (selectedClassFilter === "UNASSIGNED") {
-                                if (!isUnassigned) return false;
-                              } else {
-                                const matchCls =
-                                  studentClassId === selectedClassFilter ||
-                                  studentClassName.toLowerCase().trim() === selectedClassFilter.toLowerCase().trim();
-                                if (!matchCls) return false;
-                              }
-                            }
-
-                            if (selectedHomeroomFilter !== "ALL") {
-                              const targetTeacher = selectedHomeroomFilter.toLowerCase().trim();
-                              const matchT =
-                                studentTeacherName.toLowerCase().trim() === targetTeacher ||
-                                studentTeacherName.toLowerCase().includes(targetTeacher) ||
-                                targetTeacher.includes(studentTeacherName.toLowerCase());
-                              if (!matchT) return false;
-                            }
-
-                            if (selectedStudentBranchFilter !== "ALL") {
-                              const sSchoolId = s.schoolId || s.school?.id;
-                              if (sSchoolId !== selectedStudentBranchFilter) return false;
-                            }
-
-                            return true;
-                          }).length
-                        }
-                      </strong>{" "}
+                      <strong className="text-white font-bold">{filteredStudents.length}</strong>{" "}
                       dari <strong className="text-white font-bold">{studentsList.length}</strong> siswa
                     </span>
                   </div>
@@ -6416,62 +6693,7 @@ _Tata Usaha & Keuangan Sekolah_`;
 
               {/* DAFTAR KARTU SISWA TERDAFTAR */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
-                {studentsList
-                  .filter((s) => {
-                    const matchSearch =
-                      !studentSearchQuery ||
-                      s.name.toLowerCase().includes(studentSearchQuery.toLowerCase()) ||
-                      (s.nisn && s.nisn.toLowerCase().includes(studentSearchQuery.toLowerCase())) ||
-                      (s.parentName && s.parentName.toLowerCase().includes(studentSearchQuery.toLowerCase())) ||
-                      (s.username && s.username.toLowerCase().includes(studentSearchQuery.toLowerCase()));
-
-                    if (!matchSearch) return false;
-
-                    const mc = classesList.find(
-                      (c) => (s.classId && c.id === s.classId) || (s.className && c.name?.toLowerCase().trim() === s.className?.toLowerCase().trim())
-                    );
-                    const studentClassName = mc?.name || s.className || "";
-                    const studentClassId = mc?.id || s.classId || "";
-                    const isUnassigned =
-                      !studentClassName ||
-                      studentClassName === "Belum Ada Kelas" ||
-                      studentClassName === "-" ||
-                      studentClassName.toLowerCase().includes("belum") ||
-                      (!s.classId && !mc);
-
-                    const studentTeacherName = (mc?.homeroomTeacherName || s.classRoom?.homeroomTeacherName || s.homeroomTeacherName || "").trim();
-
-                    if (selectedClassStatusFilter === "UNASSIGNED" && !isUnassigned) return false;
-                    if (selectedClassStatusFilter === "ASSIGNED" && isUnassigned) return false;
-
-                    if (selectedClassFilter !== "ALL") {
-                      if (selectedClassFilter === "UNASSIGNED") {
-                        if (!isUnassigned) return false;
-                      } else {
-                        const matchCls =
-                          studentClassId === selectedClassFilter ||
-                          studentClassName.toLowerCase().trim() === selectedClassFilter.toLowerCase().trim();
-                        if (!matchCls) return false;
-                      }
-                    }
-
-                    if (selectedHomeroomFilter !== "ALL") {
-                      const targetTeacher = selectedHomeroomFilter.toLowerCase().trim();
-                      const matchT =
-                        studentTeacherName.toLowerCase().trim() === targetTeacher ||
-                        studentTeacherName.toLowerCase().includes(targetTeacher) ||
-                        targetTeacher.includes(studentTeacherName.toLowerCase());
-                      if (!matchT) return false;
-                    }
-
-                    if (selectedStudentBranchFilter !== "ALL") {
-                      const sSchoolId = s.schoolId || s.school?.id;
-                      if (sSchoolId !== selectedStudentBranchFilter) return false;
-                    }
-
-                    return true;
-                  })
-                  .map((s) => {
+                {paginatedStudents.map((s) => {
                     const mc = classesList.find(
                       (c) => (s.classId && c.id === s.classId) || (s.className && c.name?.toLowerCase().trim() === s.className?.toLowerCase().trim())
                     );
@@ -6647,9 +6869,19 @@ _Tata Usaha & Keuangan Sekolah_`;
                       </div>
                     </div>
                   </div>
+                      );
+                    })}
+                    </div>
+                    <PaginationControls
+                      currentPage={studentsPage}
+                      totalItems={filteredStudents.length}
+                      itemsPerPage={studentsItemsPerPage}
+                      onPageChange={setStudentsPage}
+                      itemLabel="siswa"
+                    />
+                  </div>
                 );
-              })}
-              </div>
+              })()}
             </div>
           )}
 
@@ -6831,33 +7063,51 @@ _Tata Usaha & Keuangan Sekolah_`;
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
-                {(isParent ? myAttendanceList : attendanceList)
-                  .filter((att) => {
-                    if (isParent) return true;
-                    const teacherName = att.student?.classRoom?.homeroomTeacherName || "";
-                    const teacherId = att.student?.classRoom?.homeroomTeacherId || "";
-                    const matchHomeroom =
-                      selectedHomeroomFilter === "ALL" ||
-                      teacherId === selectedHomeroomFilter ||
-                      teacherName === selectedHomeroomFilter;
+              {(() => {
+                const filteredAttendance = (isParent ? myAttendanceList : attendanceList).filter((att) => {
+                  if (isParent) return true;
+                  const teacherName = att.student?.classRoom?.homeroomTeacherName || "";
+                  const teacherId = att.student?.classRoom?.homeroomTeacherId || "";
+                  const matchHomeroom =
+                    selectedHomeroomFilter === "ALL" ||
+                    teacherId === selectedHomeroomFilter ||
+                    teacherName === selectedHomeroomFilter;
 
-                    return matchHomeroom;
-                  })
-                  .map((att) => (
-                    <div key={att.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 space-y-2 flex items-center justify-between">
-                      <div>
-                        <h4 className="font-bold text-white text-sm">{att.studentName}</h4>
-                        <p className="text-xs text-slate-400">{att.className} • Tanggal: {att.date}</p>
-                        <p className="text-[11px] text-cyan-300 font-medium mt-0.5">👤 Wali Kelas: <span className="font-bold text-white">{att.student?.classRoom?.homeroomTeacherName || "Guru Wali"}</span></p>
-                        {att.reason && <p className="text-[11px] text-amber-400 italic">Keterangan: {att.reason}</p>}
-                      </div>
-                      <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${att.status === "hadir" ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : att.status === "sakit" ? "bg-amber-500/20 text-amber-300 border border-amber-500/30" : "bg-red-500/20 text-red-300 border border-red-500/30"}`}>
-                        {att.status}
-                      </span>
+                  return matchHomeroom;
+                });
+
+                const paginatedAttendance = filteredAttendance.slice(
+                  (attendancePage - 1) * attendanceItemsPerPage,
+                  attendancePage * attendanceItemsPerPage
+                );
+
+                return (
+                  <div className="space-y-4 w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+                      {paginatedAttendance.map((att) => (
+                        <div key={att.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 space-y-2 flex items-center justify-between">
+                          <div>
+                            <h4 className="font-bold text-white text-sm">{att.studentName}</h4>
+                            <p className="text-xs text-slate-400">{att.className} • Tanggal: {att.date}</p>
+                            <p className="text-[11px] text-cyan-300 font-medium mt-0.5">👤 Wali Kelas: <span className="font-bold text-white">{att.student?.classRoom?.homeroomTeacherName || "Guru Wali"}</span></p>
+                            {att.reason && <p className="text-[11px] text-amber-400 italic">Keterangan: {att.reason}</p>}
+                          </div>
+                          <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${att.status === "hadir" ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : att.status === "sakit" ? "bg-amber-500/20 text-amber-300 border border-amber-500/30" : "bg-red-500/20 text-red-300 border border-red-500/30"}`}>
+                            {att.status}
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-              </div>
+                    <PaginationControls
+                      currentPage={attendancePage}
+                      totalItems={filteredAttendance.length}
+                      itemsPerPage={attendanceItemsPerPage}
+                      onPageChange={setAttendancePage}
+                      itemLabel="presensi siswa"
+                    />
+                  </div>
+                );
+              })()}
 
               {isParent && myAttendanceList.length === 0 && (
                 <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-10 text-center space-y-3 w-full">
@@ -6983,51 +7233,69 @@ _Tata Usaha & Keuangan Sekolah_`;
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
-                {teacherAttendanceList
-                  .filter((att) => {
-                    if (admin?.role === "GURU") {
-                      const u = (admin?.username || "").toLowerCase();
-                      const n = (admin?.name || "").toLowerCase();
-                      const tName = (att.teacherName || "").toLowerCase();
-                      const matchMe =
-                        (u && tName.includes(u)) ||
-                        (n && (tName.includes(n) || n.includes(tName))) ||
-                        att.teacherId === admin?.id;
-                      if (!matchMe) return false;
-                    }
+              {(() => {
+                const filteredTeacherAttendance = teacherAttendanceList.filter((att) => {
+                  if (admin?.role === "GURU") {
+                    const u = (admin?.username || "").toLowerCase();
+                    const n = (admin?.name || "").toLowerCase();
+                    const tName = (att.teacherName || "").toLowerCase();
+                    const matchMe =
+                      (u && tName.includes(u)) ||
+                      (n && (tName.includes(n) || n.includes(tName))) ||
+                      att.teacherId === admin?.id;
+                    if (!matchMe) return false;
+                  }
 
-                    if (teacherAttDateFilter && att.date !== teacherAttDateFilter) {
-                      return false;
-                    }
+                  if (teacherAttDateFilter && att.date !== teacherAttDateFilter) {
+                    return false;
+                  }
 
-                    if (
-                      teacherAttTeacherFilter !== "ALL" &&
-                      att.teacherId !== teacherAttTeacherFilter &&
-                      att.teacherName !== teacherAttTeacherFilter
-                    ) {
-                      return false;
-                    }
+                  if (
+                    teacherAttTeacherFilter !== "ALL" &&
+                    att.teacherId !== teacherAttTeacherFilter &&
+                    att.teacherName !== teacherAttTeacherFilter
+                  ) {
+                    return false;
+                  }
 
-                    if (teacherAttStatusFilter !== "ALL" && att.status !== teacherAttStatusFilter) {
-                      return false;
-                    }
+                  if (teacherAttStatusFilter !== "ALL" && att.status !== teacherAttStatusFilter) {
+                    return false;
+                  }
 
-                    return true;
-                  })
-                  .map((att) => (
-                    <div key={att.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 space-y-2 flex items-center justify-between">
-                      <div>
-                        <h4 className="font-bold text-white text-sm">{att.teacherName}</h4>
-                        <p className="text-xs text-slate-400">{att.className || "Guru"} • Tanggal: {att.date} • Jam: {att.time}</p>
-                        {att.reason && <p className="text-[11px] text-amber-400 italic">Keterangan: {att.reason}</p>}
-                      </div>
-                      <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${att.status === "hadir" ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : att.status === "sakit" ? "bg-amber-500/20 text-amber-300 border border-amber-500/30" : att.status === "izin" ? "bg-blue-500/20 text-blue-300 border border-blue-500/30" : "bg-red-500/20 text-red-300 border border-red-500/30"}`}>
-                        {att.status}
-                      </span>
+                  return true;
+                });
+
+                const paginatedTeacherAtt = filteredTeacherAttendance.slice(
+                  (teacherAttPage - 1) * teacherAttItemsPerPage,
+                  teacherAttPage * teacherAttItemsPerPage
+                );
+
+                return (
+                  <div className="space-y-4 w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+                      {paginatedTeacherAtt.map((att) => (
+                        <div key={att.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 space-y-2 flex items-center justify-between">
+                          <div>
+                            <h4 className="font-bold text-white text-sm">{att.teacherName}</h4>
+                            <p className="text-xs text-slate-400">{att.className || "Guru"} • Tanggal: {att.date} • Jam: {att.time}</p>
+                            {att.reason && <p className="text-[11px] text-amber-400 italic">Keterangan: {att.reason}</p>}
+                          </div>
+                          <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${att.status === "hadir" ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : att.status === "sakit" ? "bg-amber-500/20 text-amber-300 border border-amber-500/30" : att.status === "izin" ? "bg-blue-500/20 text-blue-300 border border-blue-500/30" : "bg-red-500/20 text-red-300 border border-red-500/30"}`}>
+                            {att.status}
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-              </div>
+                    <PaginationControls
+                      currentPage={teacherAttPage}
+                      totalItems={filteredTeacherAttendance.length}
+                      itemsPerPage={teacherAttItemsPerPage}
+                      onPageChange={setTeacherAttPage}
+                      itemLabel="presensi guru"
+                    />
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -8064,59 +8332,66 @@ _Tata Usaha & Keuangan Sekolah_`;
               </div>
 
               {/* VIEW 1: DATA SISWA DENGAN STATUS SPP & TOMBOL WA (DEFAULT UNTUK ADMIN) */}
-              {!isParent && sppViewMode === "students" && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
-                  {studentsList
-                    .filter((s) => {
-                      const matchSearch =
-                        !sppSearchQuery ||
-                        s.name.toLowerCase().includes(sppSearchQuery.toLowerCase()) ||
-                        (s.nisn && s.nisn.toLowerCase().includes(sppSearchQuery.toLowerCase())) ||
-                        (s.parentName && s.parentName.toLowerCase().includes(sppSearchQuery.toLowerCase())) ||
-                        (s.className && s.className.toLowerCase().includes(sppSearchQuery.toLowerCase()));
+              {!isParent && sppViewMode === "students" && (() => {
+                const filteredSppStudents = studentsList.filter((s) => {
+                  const matchSearch =
+                    !sppSearchQuery ||
+                    s.name.toLowerCase().includes(sppSearchQuery.toLowerCase()) ||
+                    (s.nisn && s.nisn.toLowerCase().includes(sppSearchQuery.toLowerCase())) ||
+                    (s.parentName && s.parentName.toLowerCase().includes(sppSearchQuery.toLowerCase())) ||
+                    (s.className && s.className.toLowerCase().includes(sppSearchQuery.toLowerCase()));
 
-                      const teacherName = s.classRoom?.homeroomTeacherName || s.homeroomTeacherName || "";
-                      const teacherId = s.classRoom?.homeroomTeacherId || s.homeroomTeacherId || "";
-                      const matchHomeroom =
-                        selectedHomeroomFilter === "ALL" ||
-                        teacherId === selectedHomeroomFilter ||
-                        teacherName === selectedHomeroomFilter;
+                  const teacherName = s.classRoom?.homeroomTeacherName || s.homeroomTeacherName || "";
+                  const teacherId = s.classRoom?.homeroomTeacherId || s.homeroomTeacherId || "";
+                  const matchHomeroom =
+                    selectedHomeroomFilter === "ALL" ||
+                    teacherId === selectedHomeroomFilter ||
+                    teacherName === selectedHomeroomFilter;
 
-                      const studentRecords = sppList.filter(
-                        (sp) =>
-                          sp.studentId === s.id ||
-                          (sp.nisn && sp.nisn === s.nisn) ||
-                          (sp.studentName && sp.studentName.toLowerCase() === s.name.toLowerCase())
-                      );
-                      const latestSpp = studentRecords[0];
+                  const studentRecords = sppList.filter(
+                    (sp) =>
+                      sp.studentId === s.id ||
+                      (sp.nisn && sp.nisn === s.nisn) ||
+                      (sp.studentName && sp.studentName.toLowerCase() === s.name.toLowerCase())
+                  );
+                  const latestSpp = studentRecords[0];
 
-                      let matchStatus = true;
-                      if (sppStatusFilter === "lunas") {
-                        matchStatus = latestSpp?.status === "lunas";
-                      } else if (sppStatusFilter === "menunggu_konfirmasi") {
-                        matchStatus = latestSpp?.status === "menunggu_konfirmasi";
-                      } else if (sppStatusFilter === "belum_bayar") {
-                        matchStatus =
-                          !latestSpp ||
-                          latestSpp?.status === "belum_bayar" ||
-                          latestSpp?.status === "belum_lunas" ||
-                          latestSpp?.status === "ditolak";
-                      }
+                  let matchStatus = true;
+                  if (sppStatusFilter === "lunas") {
+                    matchStatus = latestSpp?.status === "lunas";
+                  } else if (sppStatusFilter === "menunggu_konfirmasi") {
+                    matchStatus = latestSpp?.status === "menunggu_konfirmasi";
+                  } else if (sppStatusFilter === "belum_bayar") {
+                    matchStatus =
+                      !latestSpp ||
+                      latestSpp?.status === "belum_bayar" ||
+                      latestSpp?.status === "belum_lunas" ||
+                      latestSpp?.status === "ditolak";
+                  }
 
-                      return matchSearch && matchHomeroom && matchStatus;
-                    })
-                    .map((s) => {
-                      const studentRecords = sppList.filter(
-                        (sp) =>
-                          sp.studentId === s.id ||
-                          (sp.nisn && sp.nisn === s.nisn) ||
-                          (sp.studentName && sp.studentName.toLowerCase() === s.name.toLowerCase())
-                      );
-                      const latestSpp = studentRecords[0];
+                  return matchSearch && matchHomeroom && matchStatus;
+                });
 
-                      return (
-                        <div
-                          key={s.id}
+                const paginatedSppStudents = filteredSppStudents.slice(
+                  (sppPage - 1) * sppItemsPerPage,
+                  sppPage * sppItemsPerPage
+                );
+
+                return (
+                  <div className="space-y-4 w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+                      {paginatedSppStudents.map((s) => {
+                        const studentRecords = sppList.filter(
+                          (sp) =>
+                            sp.studentId === s.id ||
+                            (sp.nisn && sp.nisn === s.nisn) ||
+                            (sp.studentName && sp.studentName.toLowerCase() === s.name.toLowerCase())
+                        );
+                        const latestSpp = studentRecords[0];
+
+                        return (
+                          <div
+                            key={s.id}
                           className={`bg-slate-900/90 border rounded-3xl p-5 space-y-3.5 transition-all shadow-xl flex flex-col justify-between ${
                             latestSpp?.status === "menunggu_konfirmasi"
                               ? "border-amber-500/50 bg-amber-950/20"
@@ -8255,41 +8530,57 @@ _Tata Usaha & Keuangan Sekolah_`;
                         </div>
                       );
                     })}
-                </div>
-              )}
+                    </div>
+                    <PaginationControls
+                      currentPage={sppPage}
+                      totalItems={filteredSppStudents.length}
+                      itemsPerPage={sppItemsPerPage}
+                      onPageChange={setSppPage}
+                      itemLabel="siswa"
+                    />
+                  </div>
+                );
+              })()}
 
               {/* VIEW 2: LOG TRANSAKSI & VERIFIKASI BUKTI SPP */}
-              {(isParent || sppViewMode === "records") && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
-                  {(isParent ? mySppList : sppList)
-                    .filter((spp) => {
-                      if (sppStatusFilter !== "ALL" && spp.status !== sppStatusFilter) return false;
+              {(isParent || sppViewMode === "records") && (() => {
+                const filteredSppRecords = (isParent ? mySppList : sppList).filter((spp) => {
+                  if (sppStatusFilter !== "ALL" && spp.status !== sppStatusFilter) return false;
 
-                      const matchSearch =
-                        !sppSearchQuery ||
-                        (spp.studentName && spp.studentName.toLowerCase().includes(sppSearchQuery.toLowerCase())) ||
-                        (spp.nisn && spp.nisn.toLowerCase().includes(sppSearchQuery.toLowerCase())) ||
-                        (spp.className && spp.className.toLowerCase().includes(sppSearchQuery.toLowerCase()));
+                  const matchSearch =
+                    !sppSearchQuery ||
+                    (spp.studentName && spp.studentName.toLowerCase().includes(sppSearchQuery.toLowerCase())) ||
+                    (spp.nisn && spp.nisn.toLowerCase().includes(sppSearchQuery.toLowerCase())) ||
+                    (spp.className && spp.className.toLowerCase().includes(sppSearchQuery.toLowerCase()));
 
-                      if (isParent) return matchSearch;
+                  if (isParent) return matchSearch;
 
-                      const teacherName =
-                        spp.homeroomTeacherName ||
-                        studentsList.find((st) => st.id === spp.studentId || st.nisn === spp.nisn)?.classRoom?.homeroomTeacherName ||
-                        "";
-                      const teacherId =
-                        spp.homeroomTeacherId ||
-                        studentsList.find((st) => st.id === spp.studentId || st.nisn === spp.nisn)?.classRoom?.homeroomTeacherId ||
-                        "";
+                  const teacherName =
+                    spp.homeroomTeacherName ||
+                    studentsList.find((st) => st.id === spp.studentId || st.nisn === spp.nisn)?.classRoom?.homeroomTeacherName ||
+                    "";
+                  const teacherId =
+                    spp.homeroomTeacherId ||
+                    studentsList.find((st) => st.id === spp.studentId || st.nisn === spp.nisn)?.classRoom?.homeroomTeacherId ||
+                    "";
 
-                      const matchHomeroom =
-                        selectedHomeroomFilter === "ALL" ||
-                        teacherId === selectedHomeroomFilter ||
-                        teacherName === selectedHomeroomFilter;
+                  const matchHomeroom =
+                    selectedHomeroomFilter === "ALL" ||
+                    teacherId === selectedHomeroomFilter ||
+                    teacherName === selectedHomeroomFilter;
 
-                      return matchHomeroom && matchSearch;
-                    })
-                    .map((spp) => {
+                  return matchHomeroom && matchSearch;
+                });
+
+                const paginatedSppRecords = filteredSppRecords.slice(
+                  (sppRecordsPage - 1) * sppRecordsItemsPerPage,
+                  sppRecordsPage * sppRecordsItemsPerPage
+                );
+
+                return (
+                  <div className="space-y-4 w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+                      {paginatedSppRecords.map((spp) => {
                       const hTeacherName =
                         spp.homeroomTeacherName ||
                         studentsList.find((st) => st.id === spp.studentId || st.nisn === spp.nisn)?.classRoom?.homeroomTeacherName ||
@@ -8455,8 +8746,17 @@ _Tata Usaha & Keuangan Sekolah_`;
                         </div>
                       );
                     })}
-                </div>
-              )}
+                    </div>
+                    <PaginationControls
+                      currentPage={sppRecordsPage}
+                      totalItems={filteredSppRecords.length}
+                      itemsPerPage={sppRecordsItemsPerPage}
+                      onPageChange={setSppRecordsPage}
+                      itemLabel="transaksi SPP"
+                    />
+                  </div>
+                );
+              })()}
 
               {isParent && mySppList.length === 0 && (
                 <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-10 text-center space-y-3 w-full">
@@ -8929,25 +9229,33 @@ _Tata Usaha & Keuangan Sekolah_`;
               </div>
 
               {/* ADDITIONAL FEES CARDS GRID */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
-                {additionalFeesList
-                  .filter((fee) => {
-                    const matchStatus =
-                      additionalFeeStatusFilter === "ALL" || fee.status === additionalFeeStatusFilter;
-                    const matchCat =
-                      additionalFeeCategoryFilter === "ALL" ||
-                      fee.feeName?.toLowerCase().includes(additionalFeeCategoryFilter.toLowerCase());
-                    const q = additionalFeeSearch.toLowerCase();
-                    const matchSearch =
-                      !q ||
-                      fee.studentName?.toLowerCase().includes(q) ||
-                      fee.feeName?.toLowerCase().includes(q) ||
-                      fee.nisn?.toLowerCase().includes(q) ||
-                      fee.className?.toLowerCase().includes(q);
+              {(() => {
+                const filteredAdditionalFees = additionalFeesList.filter((fee) => {
+                  const matchStatus =
+                    additionalFeeStatusFilter === "ALL" || fee.status === additionalFeeStatusFilter;
+                  const matchCat =
+                    additionalFeeCategoryFilter === "ALL" ||
+                    fee.feeName?.toLowerCase().includes(additionalFeeCategoryFilter.toLowerCase());
+                  const q = additionalFeeSearch.toLowerCase();
+                  const matchSearch =
+                    !q ||
+                    fee.studentName?.toLowerCase().includes(q) ||
+                    fee.feeName?.toLowerCase().includes(q) ||
+                    fee.nisn?.toLowerCase().includes(q) ||
+                    fee.className?.toLowerCase().includes(q);
 
-                    return matchStatus && matchCat && matchSearch;
-                  })
-                  .map((fee) => (
+                  return matchStatus && matchCat && matchSearch;
+                });
+
+                const paginatedAdditionalFees = filteredAdditionalFees.slice(
+                  (additionalFeesPage - 1) * additionalFeesItemsPerPage,
+                  additionalFeesPage * additionalFeesItemsPerPage
+                );
+
+                return (
+                  <div className="space-y-4 w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+                      {paginatedAdditionalFees.map((fee) => (
                     <div
                       key={fee.id}
                       className={`bg-slate-900/90 border rounded-3xl p-5 space-y-3.5 transition-all shadow-xl ${
@@ -9041,7 +9349,17 @@ _Tata Usaha & Keuangan Sekolah_`;
                       </div>
                     </div>
                   ))}
-              </div>
+                    </div>
+                    <PaginationControls
+                      currentPage={additionalFeesPage}
+                      totalItems={filteredAdditionalFees.length}
+                      itemsPerPage={additionalFeesItemsPerPage}
+                      onPageChange={setAdditionalFeesPage}
+                      itemLabel="tagihan biaya"
+                    />
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -9431,26 +9749,45 @@ _Tata Usaha & Keuangan Sekolah_`;
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-                {(isParent ? myAnnouncementsList : announcementsList).map((ann) => (
-                  <div key={ann.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 space-y-3 flex flex-col justify-between">
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] uppercase font-bold text-purple-400 bg-purple-500/10 px-2.5 py-1 rounded-full border border-purple-500/20">{ann.targetRole}</span>
-                        <span className="text-xs text-slate-500">{ann.date}</span>
-                      </div>
-                      <h4 className="font-extrabold text-white text-base">{ann.title}</h4>
-                      <p className="text-xs text-slate-300 leading-relaxed">{ann.content}</p>
+              {(() => {
+                const targetAnnouncements = isParent ? myAnnouncementsList : announcementsList;
+                const paginatedAnnouncements = targetAnnouncements.slice(
+                  (announcementsPage - 1) * announcementsItemsPerPage,
+                  announcementsPage * announcementsItemsPerPage
+                );
+
+                return (
+                  <div className="space-y-4 w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                      {paginatedAnnouncements.map((ann) => (
+                        <div key={ann.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 space-y-3 flex flex-col justify-between">
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] uppercase font-bold text-purple-400 bg-purple-500/10 px-2.5 py-1 rounded-full border border-purple-500/20">{ann.targetRole}</span>
+                              <span className="text-xs text-slate-500">{ann.date}</span>
+                            </div>
+                            <h4 className="font-extrabold text-white text-base">{ann.title}</h4>
+                            <p className="text-xs text-slate-300 leading-relaxed">{ann.content}</p>
+                          </div>
+                          <div className="flex items-center justify-between pt-3 border-t border-slate-800 text-xs text-slate-500">
+                            <span>Pengirim: {ann.sender}</span>
+                            {!isParent && (
+                              <button onClick={() => handleDeleteAnnouncement(ann.id)} className="p-1.5 bg-red-500/10 text-red-400 rounded-xl"><Trash2 className="w-3.5 h-3.5" /></button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                    <div className="flex items-center justify-between pt-3 border-t border-slate-800 text-xs text-slate-500">
-                      <span>Pengirim: {ann.sender}</span>
-                      {!isParent && (
-                        <button onClick={() => handleDeleteAnnouncement(ann.id)} className="p-1.5 bg-red-500/10 text-red-400 rounded-xl"><Trash2 className="w-3.5 h-3.5" /></button>
-                      )}
-                    </div>
+                    <PaginationControls
+                      currentPage={announcementsPage}
+                      totalItems={targetAnnouncements.length}
+                      itemsPerPage={announcementsItemsPerPage}
+                      onPageChange={setAnnouncementsPage}
+                      itemLabel="pengumuman"
+                    />
                   </div>
-                ))}
-              </div>
+                );
+              })()}
             </div>
           )}
 
@@ -9705,110 +10042,128 @@ _Tata Usaha & Keuangan Sekolah_`;
               </div>
 
               {/* LEAVE REQUESTS GRID DISPLAY */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-                {leaveRequestsList
-                  .filter((leave) => {
-                    if (leaveStatusFilter !== "ALL") {
-                      if (leaveStatusFilter === "pending" && leave.status !== "pending" && leave.status !== "PENDING") return false;
-                      if (leaveStatusFilter === "disetujui" && leave.status !== "disetujui" && leave.status !== "APPROVED") return false;
-                      if (leaveStatusFilter === "ditolak" && leave.status !== "ditolak" && leave.status !== "REJECTED") return false;
-                    }
-                    if (admin?.role === "GURU") {
-                      const teacherName = (leave.teacherName || "").toLowerCase();
-                      const myName = (admin?.name || "").toLowerCase();
-                      return teacherName.includes(myName) || myName.includes(teacherName);
-                    }
-                    return true;
-                  })
-                  .map((leave) => (
-                    <div
-                      key={leave.id}
-                      className={`bg-slate-900/90 border rounded-3xl p-5 space-y-3.5 transition-all shadow-xl ${
-                        leave.status === "pending" || leave.status === "PENDING"
-                          ? "border-amber-500/50 bg-amber-950/20"
-                          : leave.status === "disetujui" || leave.status === "APPROVED"
-                          ? "border-slate-800 hover:border-emerald-500/40"
-                          : "border-red-500/30"
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <span className="text-[10px] font-black uppercase text-rose-400 bg-rose-500/10 px-2.5 py-0.5 rounded-full border border-rose-500/20">
-                            {leave.type || "Izin Mengajar"}
-                          </span>
-                          <h4 className="font-extrabold text-white text-base mt-1.5">{leave.teacherName}</h4>
-                          <p className="text-xs text-slate-400">
-                            Periode: <span className="font-mono text-emerald-300 font-bold">{leave.startDate}</span> s/d <span className="font-mono text-emerald-300 font-bold">{leave.endDate}</span>
-                          </p>
-                        </div>
-                        <span
-                          className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 ${
-                            leave.status === "disetujui" || leave.status === "APPROVED"
-                              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                              : leave.status === "pending" || leave.status === "PENDING"
-                              ? "bg-amber-500/20 text-amber-300 border border-amber-500/30 animate-pulse"
-                              : "bg-red-500/20 text-red-300 border border-red-500/30"
+              {(() => {
+                const filteredLeaveRequests = leaveRequestsList.filter((leave) => {
+                  if (leaveStatusFilter !== "ALL") {
+                    if (leaveStatusFilter === "pending" && leave.status !== "pending" && leave.status !== "PENDING") return false;
+                    if (leaveStatusFilter === "disetujui" && leave.status !== "disetujui" && leave.status !== "APPROVED") return false;
+                    if (leaveStatusFilter === "ditolak" && leave.status !== "ditolak" && leave.status !== "REJECTED") return false;
+                  }
+                  if (admin?.role === "GURU") {
+                    const teacherName = (leave.teacherName || "").toLowerCase();
+                    const myName = (admin?.name || "").toLowerCase();
+                    return teacherName.includes(myName) || myName.includes(teacherName);
+                  }
+                  return true;
+                });
+
+                const paginatedLeaveRequests = filteredLeaveRequests.slice(
+                  (leaveRequestsPage - 1) * leaveRequestsItemsPerPage,
+                  leaveRequestsPage * leaveRequestsItemsPerPage
+                );
+
+                return (
+                  <div className="space-y-4 w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                      {paginatedLeaveRequests.map((leave) => (
+                        <div
+                          key={leave.id}
+                          className={`bg-slate-900/90 border rounded-3xl p-5 space-y-3.5 transition-all shadow-xl ${
+                            leave.status === "pending" || leave.status === "PENDING"
+                              ? "border-amber-500/50 bg-amber-950/20"
+                              : leave.status === "disetujui" || leave.status === "APPROVED"
+                              ? "border-slate-800 hover:border-emerald-500/40"
+                              : "border-red-500/30"
                           }`}
                         >
-                          {leave.status === "pending" || leave.status === "PENDING" ? "Menunggu Approval" : leave.status}
-                        </span>
-                      </div>
-
-                      <div className="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800/80 space-y-1 text-xs">
-                        <span className="text-slate-400 font-bold block text-[11px] uppercase tracking-wider">Alasan Pengajuan:</span>
-                        <p className="text-slate-200 italic leading-relaxed">&quot;{leave.reason}&quot;</p>
-                      </div>
-
-                      {/* LAMPIRAN BERKAS SURAT & AKSI PERSUTUJUAN ADMIN */}
-                      <div className="flex items-center justify-between pt-1">
-                        {leave.attachment ? (
-                          <button
-                            type="button"
-                            onClick={() => handleOpenPreview(leave.attachment, `Lampiran Surat Izin: ${leave.teacherName}`)}
-                            className="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
-                          >
-                            <Eye className="w-3.5 h-3.5 text-rose-400" />
-                            <span>Lihat Surat Dokter / Lampiran</span>
-                          </button>
-                        ) : (
-                          <span className="text-[11px] text-slate-500 italic">Tanpa lampiran berkas</span>
-                        )}
-
-                        {admin?.role !== "GURU" && (
-                          <div className="flex items-center gap-1.5">
-                            {(leave.status === "pending" || leave.status === "PENDING") && (
-                              <>
-                                <button
-                                  onClick={() => handleUpdateLeaveStatus(leave.id, "disetujui")}
-                                  className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1 cursor-pointer"
-                                  title="Setujui Izin Guru"
-                                >
-                                  <CheckCircle className="w-3.5 h-3.5" />
-                                  <span>Setujui</span>
-                                </button>
-                                <button
-                                  onClick={() => handleUpdateLeaveStatus(leave.id, "ditolak")}
-                                  className="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1 cursor-pointer"
-                                  title="Tolak Pengajuan Izin"
-                                >
-                                  <XCircle className="w-3.5 h-3.5" />
-                                  <span>Tolak</span>
-                                </button>
-                              </>
-                            )}
-                            <button
-                              onClick={() => handleDeleteLeaveRequest(leave.id)}
-                              className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-400 rounded-xl cursor-pointer"
-                              title="Hapus Record Izin"
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <span className="text-[10px] font-black uppercase text-rose-400 bg-rose-500/10 px-2.5 py-0.5 rounded-full border border-rose-500/20">
+                                {leave.type || "Izin Mengajar"}
+                              </span>
+                              <h4 className="font-extrabold text-white text-base mt-1.5">{leave.teacherName}</h4>
+                              <p className="text-xs text-slate-400">
+                                Periode: <span className="font-mono text-emerald-300 font-bold">{leave.startDate}</span> s/d <span className="font-mono text-emerald-300 font-bold">{leave.endDate}</span>
+                              </p>
+                            </div>
+                            <span
+                              className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 ${
+                                leave.status === "disetujui" || leave.status === "APPROVED"
+                                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                                  : leave.status === "pending" || leave.status === "PENDING"
+                                  ? "bg-amber-500/20 text-amber-300 border border-amber-500/30 animate-pulse"
+                                  : "bg-red-500/20 text-red-300 border border-red-500/30"
+                              }`}
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                              {leave.status === "pending" || leave.status === "PENDING" ? "Menunggu Approval" : leave.status}
+                            </span>
                           </div>
-                        )}
-                      </div>
+
+                          <div className="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800/80 space-y-1 text-xs">
+                            <span className="text-slate-400 font-bold block text-[11px] uppercase tracking-wider">Alasan Pengajuan:</span>
+                            <p className="text-slate-200 italic leading-relaxed">&quot;{leave.reason}&quot;</p>
+                          </div>
+
+                          {/* LAMPIRAN BERKAS SURAT & AKSI PERSUTUJUAN ADMIN */}
+                          <div className="flex items-center justify-between pt-1">
+                            {leave.attachment ? (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenPreview(leave.attachment, `Lampiran Surat Izin: ${leave.teacherName}`)}
+                                className="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                              >
+                                <Eye className="w-3.5 h-3.5 text-rose-400" />
+                                <span>Lihat Surat Dokter / Lampiran</span>
+                              </button>
+                            ) : (
+                              <span className="text-[11px] text-slate-500 italic">Tanpa lampiran berkas</span>
+                            )}
+
+                            {admin?.role !== "GURU" && (
+                              <div className="flex items-center gap-1.5">
+                                {(leave.status === "pending" || leave.status === "PENDING") && (
+                                  <>
+                                    <button
+                                      onClick={() => handleUpdateLeaveStatus(leave.id, "disetujui")}
+                                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1 cursor-pointer"
+                                      title="Setujui Izin Guru"
+                                    >
+                                      <CheckCircle className="w-3.5 h-3.5" />
+                                      <span>Setujui</span>
+                                    </button>
+                                    <button
+                                      onClick={() => handleUpdateLeaveStatus(leave.id, "ditolak")}
+                                      className="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1 cursor-pointer"
+                                      title="Tolak Pengajuan Izin"
+                                    >
+                                      <XCircle className="w-3.5 h-3.5" />
+                                      <span>Tolak</span>
+                                    </button>
+                                  </>
+                                )}
+                                <button
+                                  onClick={() => handleDeleteLeaveRequest(leave.id)}
+                                  className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-400 rounded-xl cursor-pointer"
+                                  title="Hapus Record Izin"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-              </div>
+                    <PaginationControls
+                      currentPage={leaveRequestsPage}
+                      totalItems={filteredLeaveRequests.length}
+                      itemsPerPage={leaveRequestsItemsPerPage}
+                      onPageChange={setLeaveRequestsPage}
+                      itemLabel="pengajuan izin"
+                    />
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -9946,31 +10301,49 @@ _Tata Usaha & Keuangan Sekolah_`;
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
-                {schedulesList.map((sch) => (
-                  <div key={sch.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 space-y-3 flex flex-col justify-between hover:border-cyan-500/40 transition">
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between flex-wrap gap-2">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">
-                          <Calendar className="w-3.5 h-3.5 text-cyan-300" />
-                          <span>{sch.date || "2026-07-27"}</span>
-                          <span>•</span>
-                          <span>{sch.timeRange}</span>
+              {(() => {
+                const paginatedSchedules = schedulesList.slice(
+                  (schedulesPage - 1) * schedulesItemsPerPage,
+                  schedulesPage * schedulesItemsPerPage
+                );
+
+                return (
+                  <div className="space-y-4 w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+                      {paginatedSchedules.map((sch) => (
+                        <div key={sch.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 space-y-3 flex flex-col justify-between hover:border-cyan-500/40 transition">
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between flex-wrap gap-2">
+                              <div className="flex items-center gap-1.5 text-xs font-bold text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">
+                                <Calendar className="w-3.5 h-3.5 text-cyan-300" />
+                                <span>{sch.date || "2026-07-27"}</span>
+                                <span>•</span>
+                                <span>{sch.timeRange}</span>
+                              </div>
+                              <span className="text-xs text-slate-400 font-medium">{sch.className} • {sch.room}</span>
+                            </div>
+                            <h4 className="font-bold text-white text-base mt-1">{sch.subject}</h4>
+                            <p className="text-xs text-slate-400 leading-relaxed">{sch.activities}</p>
+                          </div>
+                          {!isParent && (
+                            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+                              <button onClick={() => setEditingSchedule(sch)} className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl cursor-pointer" title="Edit Jadwal KBM"><Edit className="w-3.5 h-3.5" /></button>
+                              <button onClick={() => handleDeleteSchedule(sch.id)} className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-xl cursor-pointer" title="Hapus Jadwal"><Trash2 className="w-3.5 h-3.5" /></button>
+                            </div>
+                          )}
                         </div>
-                        <span className="text-xs text-slate-400 font-medium">{sch.className} • {sch.room}</span>
-                      </div>
-                      <h4 className="font-bold text-white text-base mt-1">{sch.subject}</h4>
-                      <p className="text-xs text-slate-400 leading-relaxed">{sch.activities}</p>
+                      ))}
                     </div>
-                    {!isParent && (
-                      <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
-                        <button onClick={() => setEditingSchedule(sch)} className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl cursor-pointer" title="Edit Jadwal KBM"><Edit className="w-3.5 h-3.5" /></button>
-                        <button onClick={() => handleDeleteSchedule(sch.id)} className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-xl cursor-pointer" title="Hapus Jadwal"><Trash2 className="w-3.5 h-3.5" /></button>
-                      </div>
-                    )}
+                    <PaginationControls
+                      currentPage={schedulesPage}
+                      totalItems={schedulesList.length}
+                      itemsPerPage={schedulesItemsPerPage}
+                      onPageChange={setSchedulesPage}
+                      itemLabel="jadwal KBM"
+                    />
                   </div>
-                ))}
-              </div>
+                );
+              })()}
             </div>
           )}
 
@@ -12449,8 +12822,12 @@ _Tata Usaha & Keuangan Sekolah_`;
             {/* Header Kwitansi & Tombol Aksi */}
             <div className="flex items-center justify-between border-b-2 border-slate-800 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-black text-xl shadow-md">
-                  ⭐
+                <div className="w-14 h-14 rounded-2xl bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+                  <img
+                    src="/images/smart_kids_logo.png"
+                    alt="Logo Smart Kids"
+                    className="w-full h-full object-contain"
+                  />
                 </div>
                 <div>
                   <h3 className="text-lg font-black text-slate-900 tracking-tight uppercase">
@@ -12563,7 +12940,7 @@ _Tata Usaha & Keuangan Sekolah_`;
             </div>
 
             {/* Footer Modal Action Buttons */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 print:hidden">
               <button
                 type="button"
                 onClick={() => setKwitansiModal({ isOpen: false, spp: null, student: null })}

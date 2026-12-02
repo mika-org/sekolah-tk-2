@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminFromCookies } from "@/lib/auth";
+import { hashPassword } from "@/lib/password";
 
 export async function GET(req: Request) {
   try {
@@ -92,64 +93,190 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: "Akses ditolak" }, { status: 401 });
     }
 
-    const { schoolId, classId, name, nisn, className, gender, avatarUrl, birthPlaceDate, parentName, parentPhone, parentEmail, address, attendanceRate, averageGrade, dailyGrade, semesterGrade, dailyWeight, semesterWeight } = await req.json();
+    const {
+      schoolId,
+      classId,
+      name,
+      nisn,
+      className,
+      gender,
+      avatarUrl,
+      birthPlaceDate,
+      parentName,
+      parentPhone,
+      parentEmail,
+      address,
+      username: rawUsername,
+      password: rawPasswordInput,
+      createParentAccount = true,
+      attendanceRate,
+      averageGrade,
+      dailyGrade,
+      semesterGrade,
+      dailyWeight,
+      semesterWeight,
+    } = await req.json();
 
-    let targetSchoolId = schoolId || admin.schoolId;
+    const cleanName = String(name || "").trim();
+    if (!cleanName) {
+      return NextResponse.json({ success: false, error: "Nama lengkap siswa wajib diisi." }, { status: 400 });
+    }
+
+    const isBranchScoped = admin.role !== "SUPER_ADMIN" && admin.role !== "ADMIN_PUSAT" && Boolean(admin.schoolId);
+    let targetSchoolId = isBranchScoped ? admin.schoolId : (schoolId || admin.schoolId);
     if (!targetSchoolId) {
       const defaultSchool: any[] = await prisma.$queryRawUnsafe(`SELECT id FROM "sekolah" ORDER BY "urutan" ASC LIMIT 1`);
       targetSchoolId = defaultSchool[0]?.id;
     }
 
-    const studentNisn = nisn || `NISN-${Date.now()}`;
-    let finalClassName = className || "Kelas TK A";
+    const studentNisn = String(nisn || "").trim() || `NISN-${Date.now()}`;
+
+    // Validate duplicate NIM/NISN within the same school branch
+    const duplicate = await prisma.student.findUnique({
+      where: {
+        schoolId_nisn: {
+          schoolId: targetSchoolId,
+          nisn: studentNisn,
+        },
+      },
+      select: { id: true, name: true },
+    });
+    if (duplicate) {
+      return NextResponse.json(
+        { success: false, error: `NIM/NISN "${studentNisn}" sudah terdaftar atas nama ${duplicate.name} di cabang sekolah ini.` },
+        { status: 400 }
+      );
+    }
+
+    let finalClassName = String(className || "").trim() || "Belum Ada Kelas";
     let targetClassId = classId || null;
 
     if (targetClassId) {
-      const foundClass: any[] = await prisma.$queryRawUnsafe(`SELECT nama_kelas FROM "kelas" WHERE "id" = $1 LIMIT 1`, targetClassId);
-      if (foundClass.length > 0) {
-        finalClassName = foundClass[0].nama_kelas;
+      const foundClass = await prisma.classRoom.findUnique({
+        where: { id: targetClassId },
+        select: { id: true, name: true },
+      });
+      if (foundClass) {
+        finalClassName = foundClass.name;
+      } else {
+        targetClassId = null;
       }
     }
 
-    const res: any[] = await prisma.$queryRawUnsafe(
-      `INSERT INTO "siswa" ("id", "id_sekolah", "id_kelas", "nama", "nisn", "nama_kelas", "jenis_kelamin", "kode_qr", "url_avatar", "tempat_tanggal_lahir", "nama_orang_tua", "telepon_orang_tua", "email_orang_tua", "alamat", "persentase_kehadiran", "rata_rata_nilai", "nilai_harian", "nilai_semester", "bobot_harian", "bobot_semester", "dibuat_pada", "diperbarui_pada") VALUES (gen_random_uuid()::text, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, NOW(), NOW()) RETURNING id`,
-      targetSchoolId,
-      targetClassId,
-      name,
-      studentNisn,
-      finalClassName,
-      gender || "L",
-      `STUDENT:${studentNisn}`,
-      avatarUrl || "https://i.pravatar.cc/150",
-      birthPlaceDate || "-",
-      parentName || "-",
-      parentPhone || "-",
-      parentEmail || null,
-      address || "-",
-      attendanceRate !== undefined && attendanceRate !== null && !isNaN(Number(attendanceRate)) ? Number(attendanceRate) : 0.0,
-      averageGrade !== undefined && averageGrade !== null && !isNaN(Number(averageGrade)) ? Number(averageGrade) : 0.0,
-      dailyGrade !== undefined && dailyGrade !== null && !isNaN(Number(dailyGrade)) ? Number(dailyGrade) : 0.0,
-      semesterGrade !== undefined && semesterGrade !== null && !isNaN(Number(semesterGrade)) ? Number(semesterGrade) : 0.0,
-      dailyWeight !== undefined && dailyWeight !== null ? Number(dailyWeight) : 40.0,
-      semesterWeight !== undefined && semesterWeight !== null ? Number(semesterWeight) : 60.0
-    );
+    let finalUsername: string | null = null;
+    let passwordHash: string | null = null;
+    let plainPasswordUsed: string | null = null;
+
+    if (createParentAccount) {
+      const cleanCustomUsername = String(rawUsername || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9._-]/g, "");
+
+      const autoBase = cleanName
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "")
+        .slice(0, 14) || `siswa${studentNisn.replace(/[^a-z0-9]/gi, "").toLowerCase()}`;
+
+      let candidate = cleanCustomUsername || autoBase;
+      let suffix = 0;
+      while (true) {
+        const [takenAdmin, takenStudent] = await Promise.all([
+          prisma.adminUser.findUnique({ where: { username: candidate }, select: { id: true } }),
+          prisma.student.findUnique({ where: { username: candidate }, select: { id: true } }),
+        ]);
+        if (!takenAdmin && !takenStudent) break;
+        suffix += 1;
+        candidate = suffix === 1
+          ? `${cleanCustomUsername || autoBase}${studentNisn.replace(/[^a-z0-9]/gi, "").toLowerCase()}`
+          : `${cleanCustomUsername || autoBase}${suffix}`;
+      }
+
+      finalUsername = candidate;
+      const customPass = String(rawPasswordInput || "").trim();
+      if (customPass && customPass.length < 6) {
+        return NextResponse.json(
+          { success: false, error: "Kata sandi akun orang tua minimal 6 karakter (atau kosongkan untuk default 123456)." },
+          { status: 400 }
+        );
+      }
+      plainPasswordUsed = customPass || "123456";
+      passwordHash = await hashPassword(plainPasswordUsed);
+    }
+
+    const created = await prisma.student.create({
+      data: {
+        schoolId: targetSchoolId,
+        classId: targetClassId,
+        name: cleanName,
+        nisn: studentNisn,
+        username: finalUsername,
+        passwordHash,
+        className: finalClassName,
+        gender: gender === "P" ? "P" : "L",
+        qrCode: `STUDENT:${studentNisn}`,
+        avatarUrl: avatarUrl || "https://i.pravatar.cc/150",
+        birthPlaceDate: String(birthPlaceDate || "").trim() || "-",
+        parentName: String(parentName || "").trim() || "-",
+        parentPhone: String(parentPhone || "").trim() || "-",
+        parentEmail: String(parentEmail || "").trim() || null,
+        address: String(address || "").trim() || "-",
+        attendanceRate: attendanceRate !== undefined && attendanceRate !== null && !isNaN(Number(attendanceRate)) ? Number(attendanceRate) : 0.0,
+        averageGrade: averageGrade !== undefined && averageGrade !== null && !isNaN(Number(averageGrade)) ? Number(averageGrade) : 0.0,
+        dailyGrade: dailyGrade !== undefined && dailyGrade !== null && !isNaN(Number(dailyGrade)) ? Number(dailyGrade) : 0.0,
+        semesterGrade: semesterGrade !== undefined && semesterGrade !== null && !isNaN(Number(semesterGrade)) ? Number(semesterGrade) : 0.0,
+        dailyWeight: dailyWeight !== undefined && dailyWeight !== null ? Number(dailyWeight) : 40.0,
+        semesterWeight: semesterWeight !== undefined && semesterWeight !== null ? Number(semesterWeight) : 40.0,
+      },
+    });
+
+    if (createParentAccount && finalUsername && passwordHash) {
+      await prisma.adminUser.upsert({
+        where: { username: finalUsername },
+        update: {
+          schoolId: targetSchoolId,
+          passwordHash,
+          name: `Wali ${cleanName}`,
+          phone: String(parentPhone || "").trim() || null,
+          email: String(parentEmail || "").trim() || null,
+          role: "ORTU",
+          classId: targetClassId,
+          assignedClass: finalClassName,
+        },
+        create: {
+          schoolId: targetSchoolId,
+          username: finalUsername,
+          passwordHash,
+          name: `Wali ${cleanName}`,
+          phone: String(parentPhone || "").trim() || null,
+          email: String(parentEmail || "").trim() || null,
+          role: "ORTU",
+          classId: targetClassId,
+          assignedClass: finalClassName,
+        },
+      });
+    }
 
     return NextResponse.json({
       success: true,
       data: {
-        id: res[0].id,
-        schoolId: targetSchoolId,
-        classId: targetClassId,
-        name,
-        nisn: studentNisn,
-        className: finalClassName,
-        parentName,
-        parentPhone,
-        parentEmail,
-        address,
-        gender: gender || "L",
-        qrCode: `STUDENT:${studentNisn}`,
+        id: created.id,
+        schoolId: created.schoolId,
+        classId: created.classId,
+        name: created.name,
+        nisn: created.nisn,
+        username: created.username,
+        className: created.className,
+        parentName: created.parentName,
+        parentPhone: created.parentPhone,
+        parentEmail: created.parentEmail,
+        address: created.address,
+        gender: created.gender,
+        qrCode: created.qrCode,
       },
+      parentAccount: createParentAccount && finalUsername
+        ? { username: finalUsername, password: plainPasswordUsed }
+        : null,
     });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

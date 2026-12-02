@@ -118,7 +118,12 @@ export async function createStudentAccountAndSendEmail(ppdb: {
 
     // 3. Upsert Student bound to PPDB registration
     const student = await prisma.student.upsert({
-      where: { nisn: ppdb.registrationNo },
+      where: {
+        schoolId_nisn: {
+          schoolId: targetSchoolId,
+          nisn: ppdb.registrationNo,
+        },
+      },
       update: {
         schoolId: targetSchoolId,
         username,
