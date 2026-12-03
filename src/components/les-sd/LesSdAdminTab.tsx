@@ -293,7 +293,7 @@ export default function LesSdAdminTab({
       {/* HEADER SECTION */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
         <div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-2xl font-black text-white tracking-tight">Kelola Program Les SD</h2>
             <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
               1 Minggu 3x • Semua Mapel SD
@@ -371,7 +371,7 @@ export default function LesSdAdminTab({
       </div>
 
       {/* SUB-TABS NAVIGATION */}
-      <div className="flex items-center gap-2 border-b border-slate-800 pb-2">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-2">
         <button
           onClick={() => setSubTab("students")}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer ${

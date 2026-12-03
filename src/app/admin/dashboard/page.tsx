@@ -98,7 +98,7 @@ function PaginationControls({
         <span className="font-bold text-emerald-400">{totalItems}</span> {itemLabel}
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <button
           type="button"
           disabled={currentPage === 1}
@@ -3169,7 +3169,7 @@ _Tata Usaha & Keuangan Sekolah_`;
         </aside>
 
         {/* FULL-WIDTH BODY DISPLAY */}
-        <main ref={mainContentRef} className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto w-full space-y-8">
+        <main ref={mainContentRef} className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 overflow-y-auto w-full space-y-8">
           {/* MOBILE HORIZONTAL NAVIGATION TABS */}
           <div className="md:hidden flex items-center gap-2 overflow-x-auto pb-3 mb-2 scrollbar-none">
             {sidebarMenuGroups.flatMap((g) => g.items).map((item) => {
@@ -3453,9 +3453,9 @@ _Tata Usaha & Keuangan Sekolah_`;
                     {/* PENGUMUMAN RESMI SEKOLAH UNTUK WALI MURID */}
                     {myAnnouncementsList.length > 0 && (
                       <div className="bg-slate-900/80 border border-slate-800/90 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl">
-                        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-9 h-9 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold border border-purple-500/30">
+                            <div className="w-9 h-9 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold border border-purple-500/30 shrink-0">
                               <Bell className="w-4 h-4" />
                             </div>
                             <div>
@@ -3493,7 +3493,7 @@ _Tata Usaha & Keuangan Sekolah_`;
               {!isParent && (
                 <>
                   {/* STAT CARDS FULL WIDTH GRID */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 w-full">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-4 sm:gap-5 w-full">
                 <button type="button" onClick={() => setActiveTab("schools")} className="bg-slate-900/80 border border-slate-800/90 hover:border-emerald-500/40 rounded-3xl p-6 transition-all shadow-xl group text-left cursor-pointer">
                   <div className="flex items-center justify-between mb-4">
                     <span className="text-xs font-black uppercase tracking-wider text-slate-400">Cabang Sekolah</span>
@@ -3563,17 +3563,17 @@ _Tata Usaha & Keuangan Sekolah_`;
                 <div className="lg:col-span-7 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/70 border border-indigo-500/30 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none" />
                   
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-4 relative z-10">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-black border border-indigo-500/30">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4 relative z-10">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-black border border-indigo-500/30 shrink-0">
                         🚀
                       </div>
-                      <div>
-                        <h3 className="font-extrabold text-lg text-white">Pusat Progresif Fitur Sistem</h3>
+                      <div className="min-w-0">
+                        <h3 className="font-extrabold text-base sm:text-lg text-white">Pusat Progresif Fitur Sistem</h3>
                         <p className="text-xs text-slate-400">Analisis progresif skema SPP & alokasi jam program belajar</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         onClick={handleExportProgressiveCSV}
                         className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-[11px] font-bold flex items-center gap-1.5 transition-all border border-slate-700 cursor-pointer"
@@ -3821,7 +3821,7 @@ _Tata Usaha & Keuangan Sekolah_`;
 
               {/* RECENT REGISTRATIONS TABLE CARD */}
               <div className="bg-slate-900/80 border border-slate-800/90 rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl w-full">
-                <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
                   <div>
                     <h3 className="font-extrabold text-lg text-white">
                       Pendaftaran PPDB Terbaru
@@ -4072,16 +4072,16 @@ _Tata Usaha & Keuangan Sekolah_`;
               )}
 
               {/* LIST OF MASTER CLASSES */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 w-full">
                 {classesList.map((cls) => {
                   const studentCount = studentsList.filter((s) => s.className?.toLowerCase() === cls.name?.toLowerCase()).length;
                   const capacity = Number(cls.capacity || 20);
                   const isFull = studentCount >= capacity;
                   return (
-                    <div key={cls.id} className={`bg-slate-900/80 border hover:border-emerald-500/40 rounded-3xl p-6 space-y-4 shadow-xl transition-all ${isFull ? "border-red-500/40 bg-red-950/10" : "border-slate-800"}`}>
-                      <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-                        <div>
-                          <div className="flex items-center gap-2">
+                    <div key={cls.id} className={`bg-slate-900/80 border hover:border-emerald-500/40 rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl transition-all min-w-0 overflow-hidden ${isFull ? "border-red-500/40 bg-red-950/10" : "border-slate-800"}`}>
+                      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-800/80 pb-3">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
                               {cls.gradeLevel}
                             </span>
@@ -4095,9 +4095,9 @@ _Tata Usaha & Keuangan Sekolah_`;
                               </span>
                             )}
                           </div>
-                          <h3 className="text-lg font-black text-white mt-1">{cls.name}</h3>
+                          <h3 className="text-lg font-black text-white mt-1 break-words">{cls.name}</h3>
                         </div>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             onClick={() => setEditingClassRoom(cls)}
                             className="p-2 bg-slate-800 text-slate-300 hover:text-white rounded-xl"
@@ -4250,9 +4250,9 @@ _Tata Usaha & Keuangan Sekolah_`;
                                   </div>
                                 </div>
 
-                                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
                                   {/* Select target class to move */}
-                                  <div className="w-48">
+                                  <div className="w-full sm:w-48">
                                     <SearchableSelect
                                       options={[
                                         { value: "", label: "Pindah Kelas..." },
@@ -4312,7 +4312,7 @@ _Tata Usaha & Keuangan Sekolah_`;
           {/* TAB 2: KELOLA SEKOLAH */}
           {activeTab === "schools" && (
             <div className="space-y-8 w-full">
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
                 <div>
                   <h2 className="text-2xl font-black text-white tracking-tight">
                     Kelola Cabang Sekolah
@@ -4470,11 +4470,11 @@ _Tata Usaha & Keuangan Sekolah_`;
               )}
 
               {/* SCHOOLS CARDS FULL WIDTH GRID */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 w-full">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5 w-full">
                 {schoolsList.map((sch) => (
                   <div
                     key={sch.id}
-                    className="bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 rounded-3xl p-6 space-y-4 flex flex-col justify-between transition-all shadow-xl group"
+                    className="bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 rounded-3xl p-5 sm:p-6 space-y-4 flex flex-col justify-between transition-all shadow-xl group min-w-0 overflow-hidden"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center gap-3">
@@ -4504,19 +4504,19 @@ _Tata Usaha & Keuangan Sekolah_`;
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-slate-800/80">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
                       <button
                         onClick={() => {
                           setSelectedSchoolId(sch.id);
                           setActiveTab("overview");
                         }}
-                        className="text-xs font-bold text-emerald-400 hover:underline flex items-center gap-1"
+                        className="text-xs font-bold text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <span>Kelola Cabang Ini</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
                       </button>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
                         <button
                           onClick={() => setEditingSchool(sch)}
                           className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl"
@@ -4540,7 +4540,7 @@ _Tata Usaha & Keuangan Sekolah_`;
           {/* TAB: USERS MANAGEMENT */}
           {activeTab === "users" && (
             <div className="space-y-8 w-full">
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
                 <div>
                   <h2 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
                     <ShieldCheck className="w-7 h-7 text-purple-400" />
@@ -5138,12 +5138,12 @@ _Tata Usaha & Keuangan Sekolah_`;
                       </div>
                     </div>
 
-                    <div className="pt-4 border-t border-slate-800 flex items-center justify-between gap-3 shrink-0">
+                    <div className="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
                       <div className="text-xs">
                         <span>Status: </span>
                         <span className="font-bold text-white">{selectedPpdb.status}</span>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <button
                           onClick={() => handleUpdatePpdbStatus(selectedPpdb.id, "APPROVED")}
                           className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl text-xs font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/30 cursor-pointer"
@@ -5169,7 +5169,7 @@ _Tata Usaha & Keuangan Sekolah_`;
           {/* TAB 4: PROGRAM */}
           {activeTab === "programs" && (
             <div className="space-y-6 w-full">
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
                 <div>
                   <h2 className="text-2xl font-black text-white tracking-tight">
                     Kelola Program Pembelajaran
@@ -5360,13 +5360,13 @@ _Tata Usaha & Keuangan Sekolah_`;
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 w-full">
                 {[...programsList]
                   .sort((a, b) => (Number(a.orderIndex) || 0) - (Number(b.orderIndex) || 0))
                   .map((prog) => (
                   <div
                     key={prog.id}
-                    className="bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 rounded-3xl p-6 space-y-4 flex flex-col justify-between transition-all shadow-xl group"
+                    className="bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 rounded-3xl p-5 sm:p-6 space-y-4 flex flex-col justify-between transition-all shadow-xl group min-w-0 overflow-hidden"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center gap-3">
@@ -5445,7 +5445,7 @@ _Tata Usaha & Keuangan Sekolah_`;
           {/* TAB: GURU & PENGAJAR */}
           {activeTab === "teachers" && (
             <div className="space-y-6 w-full">
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
                 <div>
                   <h2 className="text-2xl font-black text-white tracking-tight">
                     Kelola Guru & Tenaga Pendidik
@@ -5709,11 +5709,11 @@ _Tata Usaha & Keuangan Sekolah_`;
 
                 return (
                   <div className="space-y-4 w-full">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 w-full">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5 w-full">
                       {paginatedTeachers.map((teacher) => (
                         <div
                           key={teacher.id}
-                          className="bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 rounded-3xl p-6 space-y-4 flex flex-col justify-between transition-all shadow-xl group"
+                          className="bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 rounded-3xl p-5 sm:p-6 space-y-4 flex flex-col justify-between transition-all shadow-xl group min-w-0 overflow-hidden"
                         >
                           <div className="space-y-3 flex flex-col items-center text-center">
                             <div
@@ -5778,7 +5778,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                                 <p className="text-[11px] text-slate-400 mt-1">{teacher.education}</p>
                               )}
                               {(teacher.email || teacher.phone) && (
-                                <div className="flex flex-col gap-0.5 mt-1.5 text-[10px] text-slate-300 font-mono bg-slate-950/60 px-2 py-1 rounded-lg border border-slate-800/80">
+                                <div className="flex flex-col gap-0.5 mt-1.5 text-[10px] text-slate-300 font-mono bg-slate-950/60 px-2 py-1 rounded-lg border border-slate-800/80 max-w-full break-all">
                                   {teacher.email && <span>📧 {teacher.email}</span>}
                                   {teacher.phone && <span>📞 {teacher.phone}</span>}
                                 </div>
@@ -5801,9 +5801,9 @@ _Tata Usaha & Keuangan Sekolah_`;
                               <span>Akun Login & QR Presensi</span>
                             </button>
 
-                            <div className="flex items-center justify-between text-xs">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                               <span className="text-slate-500 text-[11px]">Urutan: #{teacher.orderIndex}</span>
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-2 shrink-0">
                                 <button
                                   onClick={() => setEditingTeacher(teacher)}
                                   className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl cursor-pointer"
@@ -6692,7 +6692,7 @@ _Tata Usaha & Keuangan Sekolah_`;
               </div>
 
               {/* DAFTAR KARTU SISWA TERDAFTAR */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 w-full">
                 {paginatedStudents.map((s) => {
                     const mc = classesList.find(
                       (c) => (s.classId && c.id === s.classId) || (s.className && c.name?.toLowerCase().trim() === s.className?.toLowerCase().trim())
@@ -6708,24 +6708,24 @@ _Tata Usaha & Keuangan Sekolah_`;
                     const studentTeacherName = (mc?.homeroomTeacherName || s.classRoom?.homeroomTeacherName || s.homeroomTeacherName || "").trim();
 
                     return (
-                      <div key={s.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 space-y-3.5 flex flex-col justify-between">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-start gap-3">
+                      <div key={s.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-3.5 flex flex-col justify-between min-w-0 overflow-hidden">
+                        <div className="flex items-start justify-between gap-3 min-w-0">
+                          <div className="flex items-start gap-3 min-w-0 flex-1">
                             <div
-                              className="w-12 h-12 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-sm shrink-0 cursor-pointer hover:ring-2 hover:ring-blue-400 transition-all mt-1"
+                              className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-sm shrink-0 cursor-pointer hover:ring-2 hover:ring-blue-400 transition-all mt-1"
                               onClick={() => handleOpenPreview(s.avatarUrl || "https://i.pravatar.cc/150", `Avatar Siswa: ${s.name}`)}
                               title="Klik untuk melihat foto avatar"
                             >
                               {s.name.charAt(0)}
                             </div>
-                            <div className="space-y-1">
+                            <div className="space-y-1 min-w-0 flex-1">
                               <h4
                                 onClick={() => setStudentSppHistoryModal({ isOpen: true, student: s })}
-                                className="font-bold text-white text-sm hover:text-emerald-400 hover:underline cursor-pointer transition flex items-center gap-1.5"
+                                className="font-bold text-white text-sm hover:text-emerald-400 hover:underline cursor-pointer transition flex flex-wrap items-center gap-1.5"
                                 title="Klik untuk melihat riwayat pembayaran SPP"
                               >
-                                <span>{s.name}</span>
-                                <span className="text-[10px] text-emerald-400 font-normal bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                                <span className="break-words">{s.name}</span>
+                                <span className="text-[10px] text-emerald-400 font-normal bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 whitespace-nowrap shrink-0">
                                   Riwayat SPP
                                 </span>
                               </h4>
@@ -6766,7 +6766,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                         </div>
 
                         {/* QUICK PLOTTING / UBAH KELAS LANGSUNG */}
-                        <div className="bg-slate-950/90 border border-slate-800/90 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+                        <div className="bg-slate-950/90 border border-slate-800/90 rounded-2xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-w-0">
                           <div className="flex items-center gap-1.5 text-xs text-slate-400 shrink-0">
                             <Layers className="w-3.5 h-3.5 text-emerald-400" />
                             <span className="text-[11px] font-semibold text-slate-300">Plot Kelas:</span>
@@ -6781,7 +6781,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                                 await handlePlotStudent(s.id, targetVal);
                               }
                             }}
-                            className="bg-slate-900 border border-slate-700/70 text-slate-200 text-xs font-semibold rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500 cursor-pointer w-full"
+                            className="bg-slate-900 border border-slate-700/70 text-slate-200 text-xs font-semibold rounded-lg px-2 py-1.5 focus:outline-none focus:border-emerald-500 cursor-pointer w-full min-w-0"
                           >
                             {isUnassigned && <option value="UNASSIGNED">⚠️ Belum Masuk Kelas</option>}
                             {classesList.map((c) => (
@@ -6812,7 +6812,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-800/80">
                       <button
                         onClick={() =>
                           setDailyGradeModal({
@@ -6825,30 +6825,30 @@ _Tata Usaha & Keuangan Sekolah_`;
                             notes: "",
                           })
                         }
-                        className="px-2.5 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-xl text-xs font-bold flex items-center gap-1 transition cursor-pointer"
+                        className="px-2.5 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-xl text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap"
                         title="Input Nilai Harian Hari Ini"
                       >
-                        <Plus className="w-3.5 h-3.5" />
+                        <Plus className="w-3.5 h-3.5 shrink-0" />
                         <span>Input Nilai</span>
                       </button>
 
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => handleOpenStudentQr(s)}
-                          className="px-2.5 py-1.5 bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 border border-blue-500/30 rounded-xl text-xs font-bold flex items-center gap-1 transition-all cursor-pointer"
+                          className="px-2.5 py-1.5 bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 border border-blue-500/30 rounded-xl text-xs font-bold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap"
                           title="Lihat / Cetak QR Presensi Siswa"
                         >
-                          <QrCode className="w-3.5 h-3.5" />
+                          <QrCode className="w-3.5 h-3.5 shrink-0" />
                           <span>QR Presensi</span>
                         </button>
                         <button
                           onClick={() => handleSendStudentCredentials(s.id)}
                           disabled={sendingAccount}
-                          className="px-2.5 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-bold flex items-center gap-1 transition-all disabled:opacity-50 cursor-pointer"
+                          className="px-2.5 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-bold flex items-center gap-1 transition-all disabled:opacity-50 cursor-pointer whitespace-nowrap"
                           title="Kirim Akun Login Ortu"
                         >
-                          <Key className="w-3.5 h-3.5" />
+                          <Key className="w-3.5 h-3.5 shrink-0" />
                           <span>Akun</span>
                         </button>
                         <button
@@ -6857,14 +6857,14 @@ _Tata Usaha & Keuangan Sekolah_`;
                             const studentSpp = sppList.find((sp) => sp.studentId === s.id || sp.nisn === s.nisn);
                             handleSendWaReminder(s, studentSpp);
                           }}
-                          className="p-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 rounded-xl transition cursor-pointer"
+                          className="p-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 rounded-xl transition cursor-pointer shrink-0"
                           title="Kirim WA Pengingat Pembayaran SPP"
                         >
                           <MessageCircle className="w-4 h-4 text-emerald-400" />
                         </button>
-                        <button type="button" onClick={() => setEditingStudent(s)} className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl cursor-pointer" title="Edit Data Siswa, Pindah Cabang & Transkrip"><Edit className="w-4 h-4" /></button>
+                        <button type="button" onClick={() => setEditingStudent(s)} className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl cursor-pointer shrink-0" title="Edit Data Siswa, Pindah Cabang & Transkrip"><Edit className="w-4 h-4" /></button>
                         {admin?.role !== "GURU" && (
-                          <button type="button" onClick={() => handleDeleteStudent(s.id)} className="p-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-xl cursor-pointer" title="Hapus Siswa"><Trash2 className="w-4 h-4" /></button>
+                          <button type="button" onClick={() => handleDeleteStudent(s.id)} className="p-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-xl cursor-pointer shrink-0" title="Hapus Siswa"><Trash2 className="w-4 h-4" /></button>
                         )}
                       </div>
                     </div>
@@ -6888,7 +6888,7 @@ _Tata Usaha & Keuangan Sekolah_`;
           {/* TAB: PRESENSI SISWA */}
           {activeTab === "attendance" && (
             <div className="space-y-6 w-full">
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
                 <div>
                   <h2 className="text-2xl font-black text-white tracking-tight">
                     {isParent ? "Riwayat Presensi Ananda" : "Presensi Siswa Harian"}
@@ -7083,10 +7083,10 @@ _Tata Usaha & Keuangan Sekolah_`;
 
                 return (
                   <div className="space-y-4 w-full">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 w-full">
                       {paginatedAttendance.map((att) => (
-                        <div key={att.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 space-y-2 flex items-center justify-between">
-                          <div>
+                        <div key={att.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 min-w-0 overflow-hidden">
+                          <div className="min-w-0 flex-1">
                             <h4 className="font-bold text-white text-sm">{att.studentName}</h4>
                             <p className="text-xs text-slate-400">{att.className} • Tanggal: {att.date}</p>
                             <p className="text-[11px] text-cyan-300 font-medium mt-0.5">👤 Wali Kelas: <span className="font-bold text-white">{att.student?.classRoom?.homeroomTeacherName || "Guru Wali"}</span></p>
@@ -7126,7 +7126,7 @@ _Tata Usaha & Keuangan Sekolah_`;
           {/* TAB: PRESENSI GURU */}
           {activeTab === "teacher-attendance" && (
             <div className="space-y-6 w-full">
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
                 <div>
                   <h2 className="text-2xl font-black text-white tracking-tight">Presensi Guru Harian</h2>
                   <p className="text-xs text-slate-400">Catatan kehadiran dan riwayat presensi guru & pengajar sekolah.</p>
@@ -7177,7 +7177,7 @@ _Tata Usaha & Keuangan Sekolah_`;
 
               {/* FILTER BAR PRESENSI GURU */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-900/80 p-4 rounded-3xl border border-slate-800 shadow-lg w-full">
-                <div className="flex items-center gap-2 flex-1">
+                <div className="flex flex-wrap items-center gap-2 flex-1">
                   <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 w-full sm:w-auto">
                     <Calendar className="w-4 h-4 text-emerald-400 shrink-0" />
                     <input
@@ -7272,10 +7272,10 @@ _Tata Usaha & Keuangan Sekolah_`;
 
                 return (
                   <div className="space-y-4 w-full">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 w-full">
                       {paginatedTeacherAtt.map((att) => (
-                        <div key={att.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 space-y-2 flex items-center justify-between">
-                          <div>
+                        <div key={att.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 min-w-0 overflow-hidden">
+                          <div className="min-w-0 flex-1">
                             <h4 className="font-bold text-white text-sm">{att.teacherName}</h4>
                             <p className="text-xs text-slate-400">{att.className || "Guru"} • Tanggal: {att.date} • Jam: {att.time}</p>
                             {att.reason && <p className="text-[11px] text-amber-400 italic">Keterangan: {att.reason}</p>}
@@ -8379,7 +8379,7 @@ _Tata Usaha & Keuangan Sekolah_`;
 
                 return (
                   <div className="space-y-4 w-full">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 w-full">
                       {paginatedSppStudents.map((s) => {
                         const studentRecords = sppList.filter(
                           (sp) =>
@@ -8392,7 +8392,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                         return (
                           <div
                             key={s.id}
-                          className={`bg-slate-900/90 border rounded-3xl p-5 space-y-3.5 transition-all shadow-xl flex flex-col justify-between ${
+                          className={`bg-slate-900/90 border rounded-3xl p-4 sm:p-5 space-y-3.5 transition-all shadow-xl flex flex-col justify-between min-w-0 overflow-hidden ${
                             latestSpp?.status === "menunggu_konfirmasi"
                               ? "border-amber-500/50 bg-amber-950/20"
                               : latestSpp?.status === "lunas"
@@ -8401,24 +8401,24 @@ _Tata Usaha & Keuangan Sekolah_`;
                           }`}
                         >
                           <div className="space-y-3">
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="flex items-center gap-3">
+                            <div className="flex flex-wrap items-start justify-between gap-2.5 min-w-0">
+                              <div className="flex items-center gap-3 min-w-0 flex-1">
                                 <div
-                                  className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm shrink-0 cursor-pointer hover:ring-2 hover:ring-emerald-400 transition-all"
+                                  className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm shrink-0 cursor-pointer hover:ring-2 hover:ring-emerald-400 transition-all"
                                   onClick={() => setStudentSppHistoryModal({ isOpen: true, student: s })}
                                   title="Klik untuk membuka riwayat pembayaran SPP"
                                 >
                                   {s.name.charAt(0)}
                                 </div>
-                                <div>
+                                <div className="min-w-0 flex-1">
                                   {/* NAMA SISWA CLICKABLE -> BUKA RIWAYAT SEPERTI GAMBAR 1 */}
                                   <h4
                                     onClick={() => setStudentSppHistoryModal({ isOpen: true, student: s })}
-                                    className="font-extrabold text-white text-base hover:text-emerald-400 hover:underline cursor-pointer transition flex items-center gap-1.5"
+                                    className="font-extrabold text-white text-sm sm:text-base hover:text-emerald-400 hover:underline cursor-pointer transition flex flex-wrap items-center gap-1.5"
                                     title="Klik nama siswa untuk melihat riwayat pembayaran SPP"
                                   >
-                                    <span>{s.name}</span>
-                                    <span className="text-[10px] text-emerald-400 font-normal bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                                    <span className="break-words">{s.name}</span>
+                                    <span className="text-[10px] text-emerald-400 font-normal bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 whitespace-nowrap shrink-0">
                                       Riwayat SPP
                                     </span>
                                   </h4>
@@ -8476,26 +8476,26 @@ _Tata Usaha & Keuangan Sekolah_`;
                           </div>
 
                           {/* ACTION: RIWAYAT, WA PENGINGAT (SEBELAH EDIT), EDIT */}
-                          <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-800/80">
                             <button
                               type="button"
                               onClick={() => setStudentSppHistoryModal({ isOpen: true, student: s })}
-                              className="px-3 py-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                              className="px-3 py-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
                               title="Buka popup riwayat pembayaran SPP"
                             >
-                              <Eye className="w-3.5 h-3.5" />
+                              <Eye className="w-3.5 h-3.5 shrink-0" />
                               <span>Riwayat SPP</span>
                             </button>
 
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5">
                               {/* TOMBOL WA PENGINGAT PEMBAYARAN */}
                               <button
                                 type="button"
                                 onClick={() => handleSendWaReminder(s, latestSpp)}
-                                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md shadow-emerald-600/30 transition cursor-pointer"
+                                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md shadow-emerald-600/30 transition cursor-pointer whitespace-nowrap"
                                 title="Kirim WA Pengingat Pembayaran"
                               >
-                                <MessageCircle className="w-4 h-4" />
+                                <MessageCircle className="w-4 h-4 shrink-0" />
                                 <span>WA Pengingat</span>
                               </button>
 
@@ -8579,7 +8579,7 @@ _Tata Usaha & Keuangan Sekolah_`;
 
                 return (
                   <div className="space-y-4 w-full">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 w-full">
                       {paginatedSppRecords.map((spp) => {
                       const hTeacherName =
                         spp.homeroomTeacherName ||
@@ -8594,7 +8594,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                       return (
                         <div
                           key={spp.id}
-                          className={`bg-slate-900/90 border rounded-3xl p-5 space-y-3.5 transition-all shadow-xl ${
+                          className={`bg-slate-900/90 border rounded-3xl p-4 sm:p-5 space-y-3.5 transition-all shadow-xl min-w-0 overflow-hidden ${
                             spp.status === "menunggu_konfirmasi"
                               ? "border-amber-500/50 bg-amber-950/20"
                               : spp.status === "lunas"
@@ -8602,8 +8602,8 @@ _Tata Usaha & Keuangan Sekolah_`;
                               : "border-red-500/30"
                           }`}
                         >
-                          <div className="flex items-start justify-between gap-3">
-                            <div>
+                          <div className="flex flex-wrap items-start justify-between gap-2.5">
+                            <div className="min-w-0 flex-1">
                               <span className="text-[10px] font-black uppercase text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/20">
                                 {spp.month}
                               </span>
@@ -8698,7 +8698,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                             </div>
 
                             {admin?.role !== "ORTU" && admin?.role !== "ORANG_TUA" && (
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
                                 {spp.status === "menunggu_konfirmasi" && (
                                   <>
                                     <button
@@ -9254,11 +9254,11 @@ _Tata Usaha & Keuangan Sekolah_`;
 
                 return (
                   <div className="space-y-4 w-full">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 w-full">
                       {paginatedAdditionalFees.map((fee) => (
                     <div
                       key={fee.id}
-                      className={`bg-slate-900/90 border rounded-3xl p-5 space-y-3.5 transition-all shadow-xl ${
+                      className={`bg-slate-900/90 border rounded-3xl p-4 sm:p-5 space-y-3.5 transition-all shadow-xl min-w-0 overflow-hidden ${
                         fee.status === "lunas"
                           ? "border-slate-800 hover:border-emerald-500/40"
                           : fee.status === "menunggu_konfirmasi"
@@ -9266,8 +9266,8 @@ _Tata Usaha & Keuangan Sekolah_`;
                           : "border-red-500/30"
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
+                      <div className="flex flex-wrap items-start justify-between gap-2.5">
+                        <div className="min-w-0 flex-1">
                           <span className="text-[10px] font-black uppercase text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
                             {fee.feeName}
                           </span>
@@ -9310,21 +9310,21 @@ _Tata Usaha & Keuangan Sekolah_`;
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between pt-1 border-t border-slate-800/80">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
                         {fee.proofUrl ? (
                           <button
                             type="button"
                             onClick={() => handleOpenPreview(fee.proofUrl, `Bukti Bayar ${fee.feeName}: ${fee.studentName}`)}
-                            className="px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                            className="px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
                           >
-                            <Eye className="w-3.5 h-3.5 text-emerald-400" />
+                            <Eye className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                             <span>Lihat Bukti</span>
                           </button>
                         ) : (
                           <span className="text-[11px] text-slate-500 italic">Belum ada bukti</span>
                         )}
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           {fee.status !== "lunas" && (
                             <button
                               onClick={() => handleUpdateAdditionalFeeStatus(fee.id, "lunas")}
@@ -9366,7 +9366,7 @@ _Tata Usaha & Keuangan Sekolah_`;
           {/* TAB: METODE PEMBAYARAN (QRIS & DAFTAR REKENING BANK) */}
           {activeTab === "payment-settings" && (
             <div className="space-y-8 w-full">
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
                 <div>
                   <h2 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
                     <QrCode className="w-7 h-7 text-cyan-400" />
@@ -9597,16 +9597,16 @@ _Tata Usaha & Keuangan Sekolah_`;
             )}
 
                 {/* BANK ACCOUNTS GRID */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 w-full">
                   {bankAccountsList.map((acc) => (
                     <div
                       key={acc.id}
-                      className={`bg-slate-900/90 border rounded-3xl p-6 space-y-4 shadow-xl transition-all ${
+                      className={`bg-slate-900/90 border rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl transition-all min-w-0 overflow-hidden ${
                         acc.isActive ? "border-slate-800 hover:border-emerald-500/40" : "border-slate-800/40 opacity-60"
                       }`}
                     >
-                      <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                        <span className="font-extrabold text-white text-base">{acc.bankName}</span>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                        <span className="font-extrabold text-white text-base break-words">{acc.bankName}</span>
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
                             acc.isActive
@@ -9622,15 +9622,15 @@ _Tata Usaha & Keuangan Sekolah_`;
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
                           No. Rekening
                         </span>
-                        <span className="font-mono font-extrabold text-emerald-400 text-lg tracking-wider block">
+                        <span className="font-mono font-extrabold text-emerald-400 text-base sm:text-lg tracking-wider block break-all">
                           {acc.accountNumber}
                         </span>
-                        <span className="text-xs text-slate-300 block font-medium">
+                        <span className="text-xs text-slate-300 block font-medium break-words">
                           a.n. {acc.accountHolder}
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between pt-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
                         <button
                           onClick={() => handleToggleBankAccountStatus(acc.id, acc.isActive)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
@@ -9667,7 +9667,7 @@ _Tata Usaha & Keuangan Sekolah_`;
           {/* TAB: PENGUMUMAN */}
           {activeTab === "announcements" && (
             <div className="space-y-6 w-full">
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
                 <div>
                   <h2 className="text-2xl font-black text-white tracking-tight">Pengumuman Sekolah</h2>
                   <p className="text-xs text-slate-400">
@@ -9760,9 +9760,9 @@ _Tata Usaha & Keuangan Sekolah_`;
                   <div className="space-y-4 w-full">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
                       {paginatedAnnouncements.map((ann) => (
-                        <div key={ann.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 space-y-3 flex flex-col justify-between">
+                        <div key={ann.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 space-y-3 flex flex-col justify-between min-w-0 overflow-hidden">
                           <div className="space-y-2">
-                            <div className="flex items-center justify-between">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-[10px] uppercase font-bold text-purple-400 bg-purple-500/10 px-2.5 py-1 rounded-full border border-purple-500/20">{ann.targetRole}</span>
                               <span className="text-xs text-slate-500">{ann.date}</span>
                             </div>
@@ -10068,7 +10068,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                       {paginatedLeaveRequests.map((leave) => (
                         <div
                           key={leave.id}
-                          className={`bg-slate-900/90 border rounded-3xl p-5 space-y-3.5 transition-all shadow-xl ${
+                          className={`bg-slate-900/90 border rounded-3xl p-4 sm:p-5 space-y-3.5 transition-all shadow-xl min-w-0 overflow-hidden ${
                             leave.status === "pending" || leave.status === "PENDING"
                               ? "border-amber-500/50 bg-amber-950/20"
                               : leave.status === "disetujui" || leave.status === "APPROVED"
@@ -10076,8 +10076,8 @@ _Tata Usaha & Keuangan Sekolah_`;
                               : "border-red-500/30"
                           }`}
                         >
-                          <div className="flex items-start justify-between gap-3">
-                            <div>
+                          <div className="flex flex-wrap items-start justify-between gap-2.5">
+                            <div className="min-w-0 flex-1">
                               <span className="text-[10px] font-black uppercase text-rose-400 bg-rose-500/10 px-2.5 py-0.5 rounded-full border border-rose-500/20">
                                 {leave.type || "Izin Mengajar"}
                               </span>
@@ -10105,14 +10105,14 @@ _Tata Usaha & Keuangan Sekolah_`;
                           </div>
 
                           {/* LAMPIRAN BERKAS SURAT & AKSI PERSUTUJUAN ADMIN */}
-                          <div className="flex items-center justify-between pt-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
                             {leave.attachment ? (
                               <button
                                 type="button"
                                 onClick={() => handleOpenPreview(leave.attachment, `Lampiran Surat Izin: ${leave.teacherName}`)}
-                                className="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                                className="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
                               >
-                                <Eye className="w-3.5 h-3.5 text-rose-400" />
+                                <Eye className="w-3.5 h-3.5 text-rose-400 shrink-0" />
                                 <span>Lihat Surat Dokter / Lampiran</span>
                               </button>
                             ) : (
@@ -10120,7 +10120,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                             )}
 
                             {admin?.role !== "GURU" && (
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
                                 {(leave.status === "pending" || leave.status === "PENDING") && (
                                   <>
                                     <button
@@ -10170,7 +10170,7 @@ _Tata Usaha & Keuangan Sekolah_`;
           {/* TAB: JADWAL KBM */}
           {activeTab === "schedules" && (
             <div className="space-y-6 w-full">
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
                 <div>
                   <h2 className="text-2xl font-black text-white tracking-tight">Jadwal Kegiatan Belajar (KBM)</h2>
                   <p className="text-xs text-slate-400">
@@ -10309,9 +10309,9 @@ _Tata Usaha & Keuangan Sekolah_`;
 
                 return (
                   <div className="space-y-4 w-full">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 w-full">
                       {paginatedSchedules.map((sch) => (
-                        <div key={sch.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 space-y-3 flex flex-col justify-between hover:border-cyan-500/40 transition">
+                        <div key={sch.id} className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 space-y-3 flex flex-col justify-between hover:border-cyan-500/40 transition min-w-0 overflow-hidden">
                           <div className="space-y-2">
                             <div className="flex items-center justify-between flex-wrap gap-2">
                               <div className="flex items-center gap-1.5 text-xs font-bold text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">
@@ -10441,7 +10441,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                 </div>
               </form>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4 w-full">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 w-full">
                 {[...galleryList]
                   .sort((a, b) => (Number(a.orderIndex) || 0) - (Number(b.orderIndex) || 0))
                   .map((item) => (
@@ -10768,17 +10768,17 @@ _Tata Usaha & Keuangan Sekolah_`;
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 w-full">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5 w-full">
                   {[...testimonialsList]
                     .sort((a, b) => (Number(a.orderIndex) || 0) - (Number(b.orderIndex) || 0))
                     .map((testi) => (
                     <div
                       key={testi.id}
-                      className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-4 flex flex-col justify-between shadow-xl relative group hover:border-slate-700 transition"
+                      className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4 flex flex-col justify-between shadow-xl relative group hover:border-slate-700 transition min-w-0 overflow-hidden"
                     >
                       <div className="space-y-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
                             <div
                               className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
                                 testi.bgColor === "blue"
@@ -10837,7 +10837,7 @@ _Tata Usaha & Keuangan Sekolah_`;
                         </p>
                       </div>
 
-                      <div className="flex items-center justify-between pt-3 border-t border-slate-800/80">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
                         <span className="text-[10px] text-slate-400 font-mono">Posisi: #{testi.orderIndex ?? 0}</span>
                         <div className="flex items-center gap-2">
                           <button
@@ -11142,7 +11142,7 @@ _Tata Usaha & Keuangan Sekolah_`;
           {/* TAB: MONITORING NILAI SISWA (PORTAL WALI MURID) */}
           {activeTab === "student-grades" && (
             <div className="space-y-6 w-full">
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
                 <div>
                   <h2 className="text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
                     <Award className="w-6 h-6 text-amber-400" />

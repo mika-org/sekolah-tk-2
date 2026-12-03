@@ -303,7 +303,7 @@ export default function TentangKamiPage() {
                     </p>
                   </div>
 
-                  <div className="pt-6 border-t border-slate-100 mt-6 flex items-center justify-between text-xs">
+                  <div className="pt-6 border-t border-slate-100 mt-6 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="text-slate-400 font-bold">Hubungi: {school.phone}</span>
                     <button
                       onClick={() => {

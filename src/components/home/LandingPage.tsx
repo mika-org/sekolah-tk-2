@@ -308,7 +308,7 @@ export default function LandingPage({
               return (
                 <div
                   key={prog.id}
-                  className="bg-white rounded-3xl p-5 sm:p-6 border-2 border-blue-200 flex flex-col justify-between hover:shadow-xl hover:border-amber-400 transition-all group h-full"
+                  className="bg-white rounded-3xl p-5 sm:p-6 border-2 border-blue-200 flex flex-col justify-between hover:shadow-xl hover:border-amber-400 transition-all group h-full min-w-0 overflow-hidden"
                 >
                   <div>
                     <div className="relative w-16 h-16 sm:w-20 sm:h-20 mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
@@ -408,7 +408,7 @@ export default function LandingPage({
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+              <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0 w-full lg:w-auto">
                 <button
                   onClick={() => setIsLesSdClosedModalOpen(true)}
                   className="px-7 py-3.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs sm:text-sm rounded-full shadow-xl shadow-amber-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5"

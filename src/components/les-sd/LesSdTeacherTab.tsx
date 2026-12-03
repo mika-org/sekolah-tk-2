@@ -282,7 +282,7 @@ export default function LesSdTeacherTab({
                       </div>
 
                       {currentPayment ? (
-                        <div className="flex items-center justify-between gap-2 pt-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                           <span
                             className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                               currentPayment.status === "lunas"
@@ -331,7 +331,7 @@ export default function LesSdTeacherTab({
 
                   {/* JURNAL / CATATAN PROGRES BELAJAR GURU */}
                   <div className="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 space-y-2">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                         <FileEdit className="w-3.5 h-3.5 text-purple-400" />
                         <span>Catatan Progres Belajar Siswa (Guru PIC):</span>

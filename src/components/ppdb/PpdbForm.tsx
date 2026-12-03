@@ -1155,10 +1155,10 @@ export default function PpdbForm({
                   </span>
                 </label>
 
-                <div className="flex items-center justify-between gap-4 pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                   <button
                     onClick={onBackToHome}
-                    className="px-8 py-3 rounded-full border border-emerald-600 text-emerald-700 font-bold text-xs sm:text-sm hover:bg-emerald-50 transition-colors"
+                    className="px-5 sm:px-8 py-3 rounded-full border border-emerald-600 text-emerald-700 font-bold text-xs sm:text-sm hover:bg-emerald-50 transition-colors"
                   >
                     Kembali
                   </button>
@@ -1175,7 +1175,7 @@ export default function PpdbForm({
                       }
                       setStep(2);
                     }}
-                    className="px-8 py-3 rounded-full bg-[#057a44] hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-md transition-all"
+                    className="px-6 sm:px-8 py-3 rounded-full bg-[#057a44] hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-md transition-all"
                   >
                     Selanjutnya
                   </button>
@@ -1288,17 +1288,17 @@ export default function PpdbForm({
                 </div>
 
                 {/* Buttons */}
-                <div className="flex items-center justify-between gap-4 pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                   <button
                     onClick={() => setStep(1)}
-                    className="px-8 py-3 rounded-full border border-emerald-600 text-emerald-700 font-bold text-xs sm:text-sm hover:bg-emerald-50 transition-colors"
+                    className="px-5 sm:px-8 py-3 rounded-full border border-emerald-600 text-emerald-700 font-bold text-xs sm:text-sm hover:bg-emerald-50 transition-colors"
                   >
                     Kembali
                   </button>
 
                   <button
                     onClick={() => setStep(3)}
-                    className="px-8 py-3 rounded-full bg-[#057a44] hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-md transition-all"
+                    className="px-6 sm:px-8 py-3 rounded-full bg-[#057a44] hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-md transition-all"
                   >
                     Lanjut Pembayaran
                   </button>
@@ -1345,7 +1345,7 @@ export default function PpdbForm({
                 </div>
 
                 {/* Payment Methods Selector */}
-                <div className={`grid ${siteProfile?.isQrisActive !== false ? "grid-cols-3" : "grid-cols-2"} gap-3`}>
+                <div className={`grid ${siteProfile?.isQrisActive !== false ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-2"} gap-3`}>
                   <button
                     onClick={() => setPaymentMethod("bank")}
                     className={`p-4 rounded-2xl border text-center font-bold text-xs transition-all ${
@@ -1553,11 +1553,11 @@ export default function PpdbForm({
                 </div>
 
                 {/* Navigation Buttons */}
-                <div className="flex items-center justify-between gap-4 pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                   <button
                     onClick={() => setStep(2)}
                     disabled={submitting}
-                    className="px-8 py-3 rounded-full border border-emerald-600 text-emerald-700 font-bold text-xs sm:text-sm hover:bg-emerald-50 transition-colors disabled:opacity-40"
+                    className="px-5 sm:px-8 py-3 rounded-full border border-emerald-600 text-emerald-700 font-bold text-xs sm:text-sm hover:bg-emerald-50 transition-colors disabled:opacity-40"
                   >
                     Kembali
                   </button>
@@ -1565,7 +1565,7 @@ export default function PpdbForm({
                   <button
                     onClick={handleFinish}
                     disabled={submitting}
-                    className="px-10 py-3 rounded-full bg-[#057a44] hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 flex items-center gap-2"
+                    className="px-6 sm:px-10 py-3 rounded-full bg-[#057a44] hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 flex items-center gap-2"
                   >
                     {submitting ? (
                       <>
